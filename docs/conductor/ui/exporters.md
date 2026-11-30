@@ -103,6 +103,8 @@ TLS is always version 1.2 or later and always verifies the server's certificate 
 
 Google SecOps takes syslog through a forwarder (the SecOps forwarder, or Bindplane) that you run in your network.
 
+To map the artifacts to UDM, add WitFoo's custom parser in SecOps: see the [Google SecOps (Chronicle)](../exporters/google-secops.md) guide, which also covers sending through the **Splunk** exporter.
+
 1. On the forwarder, add a syslog collector that listens on TCP with TLS: set its TCP address and port, its server certificate and key, and, if you set a minimum TLS version, `TLSv1_2` or `TLSv1_3`. Do not give a TLS collector a UDP address. Choose the collector's log type to match the **Export Type** you will send.
 2. Note the CA that signed the forwarder's certificate, and the name or IP address the certificate carries.
 3. In the Conductor UI, add **Syslog (UDP, TCP, TLS)** and set:
