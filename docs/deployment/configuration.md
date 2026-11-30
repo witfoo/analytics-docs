@@ -57,7 +57,7 @@ reverse-proxy:
 - An edge without TLS, or in LB mode (`LB_MODE=true`), still trusts the private ranges for one more release, with a startup WARN. Set the list to end the WARN and trust only your load balancer.
 - A load balancer that sends only `X-Real-IP` is keyed on its own address.
 - Behind a load balancer, set the list before you enable the MCP exposure listener. Otherwise every client behind it shares one failed-authentication count on `/mcp`.
-- Behind Cloudflare, 1.2.1 adds `WF_TRUSTED_CDN` and `WF_TRUSTED_CDN_ORIGIN_AUTH` on the reverse proxy. They are off by default and not recommended yet. See [TLS Configuration](tls.md#behind-cloudflare-off-by-default).
+- Behind Cloudflare, 1.2.1 adds `WF_TRUSTED_CDN` and `WF_TRUSTED_CDN_ORIGIN_AUTH` on the reverse proxy. They are off by default and not supported for production use in 1.2.1. See [TLS Configuration](tls.md#behind-cloudflare-off-by-default).
 
 ## Security Variables
 

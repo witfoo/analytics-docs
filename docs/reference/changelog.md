@@ -26,8 +26,8 @@ Video overview: <https://vimeo.com/1251417927/4d1d8d22c6> (about 4 minutes; pres
 - **Single-purpose tools** — the eight `manage_*` tools are split into tools that each do one thing. An app connected with read-only access can now list notes, assignments, tasks, playbooks and work collections and read business settings. MCP keys and app connections made on 1.2.0 keep working, and the in-app AI chat is not affected
 - **503 when a credential cannot be checked** — when the appliance cannot check an MCP credential in time, the client gets `503` with `Retry-After` instead of `401`, so it keeps a valid key and retries
 - **Remediation guidance for seeded audit checks** — an AI assistant now gets guidance from the check's newest finding instead of "check not found"
-- **MCP relay 1.1.1** — when the relay cannot complete a request, its error names the cause in an `X-Relay-Error` header. A relayed request that failed in flight answers `500`: it may have run, so do not resend it automatically
-- **Faster relay reconnect** — on the appliance, shipped with 1.2.1: when the relay's edge cuts a working relay connection, the appliance reconnects within a second instead of after 5 to 30 seconds. A connection that drops soon after it came up is still retried after a delay. See [AI-Connector Relay](../ai/mcp/relay.md#reconnecting)
+- **MCP relay 1.1.1** — deployed to WitFoo's hosted relay after this release. From then on, the relay itself no longer answers a request with a `502` or `504`; it answers with another status and an `X-Relay-Error` header that names the cause. A relayed request that fails in flight then answers `500`: it may already have run, so do not resend it automatically
+- **Appliances reconnect to the MCP relay faster** — on the appliance, shipped with 1.2.1: when the relay's edge cuts a working relay connection, the appliance reconnects within a second instead of after 5 to 30 seconds. A connection that drops soon after it came up is still retried after a delay. See [AI-Connector Relay](../ai/mcp/relay.md#reconnecting)
 
 ### Users and sessions
 
@@ -68,7 +68,7 @@ Video overview: <https://vimeo.com/1251417927/4d1d8d22c6> (about 4 minutes; pres
 
 ### Ports and the edge
 
-- **Visitor addresses behind Cloudflare** (off by default, not recommended yet) — behind Cloudflare and a declared load balancer, the reverse proxy can key requests on the visitor's address. See `WF_TRUSTED_CDN` in [Environment Variables](environment-variables.md#edge-proxies-and-origins)
+- **Visitor addresses behind Cloudflare** (off by default, not supported for production use in 1.2.1) — behind Cloudflare and a declared load balancer, the reverse proxy can key requests on the visitor's address. See `WF_TRUSTED_CDN` in [Environment Variables](environment-variables.md#edge-proxies-and-origins)
 
 ### Notifications
 
@@ -113,7 +113,7 @@ Video overview: <https://vimeo.com/1251417927/4d1d8d22c6> (about 4 minutes; pres
 - **Languages** — more of the UI follows your language, including the Response tab's task panel and the Assign to AI dialog
 - **Branding is checked more strictly** — an SVG logo, saved font family or custom CSS that no longer passes must be uploaded or corrected again
 - **The header keeps the user menu on screen** at desktop widths, and a custom logo is capped at 100 px wide
-- **Slow dashboard reads say so** — a widget whose data did not arrive in time shows a Retry button; if it has not loaded before, its body still reads "No data available"
+- **Slow dashboard and report reads answer `504` instead of `502`** — when the incident engine does not answer a dashboard widget, a stored-report read or a Vulnerability report list in time, the response is now `504` "incident-engine did not answer in time" instead of `502` "Failed to reach incident-engine"; a widget offers Retry, as in 1.2.0
 
 ### Also fixed
 
@@ -122,6 +122,7 @@ Video overview: <https://vimeo.com/1251417927/4d1d8d22c6> (about 4 minutes; pres
 ### Security
 
 - **Attachment access control and attachment scanning hardened**
+- **Request handling in the Analytics web interface hardened**
 - **SAML sign-in checks assertions more strictly** in Analytics, Conductor and Console. If SAML sign-in fails after the upgrade, check that your identity provider sends complete, standards-conformant assertions
 - **No built-in TLS key in the Cassandra image** — Cassandra uses the key and certificate mounted for it, or generates its own
 - **Vulnerability-scanned publishes** — every 1.2.1 image publish is gated by a vulnerability scan of its third-party Go code

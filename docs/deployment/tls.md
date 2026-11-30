@@ -51,14 +51,14 @@ Other rules:
 
 ### Behind Cloudflare (off by default)
 
-From 1.2.1, behind Cloudflare and a load balancer, the reverse proxy can key each request on the visitor's address instead of Cloudflare's edge. This is off by default and **not recommended yet**: the reverse proxy's client-address handling behind Cloudflare is still being completed.
+From 1.2.1, behind Cloudflare and a load balancer, the reverse proxy can key each request on the visitor's address instead of Cloudflare's edge. This is off by default and **not supported for production use in 1.2.1**.
 
 | Deployment | Setting |
 | --- | --- |
 | Docker Compose or a standalone stack | `WF_TRUSTED_CDN=cloudflare` and `WF_TRUSTED_CDN_ORIGIN_AUTH=own-cert-aop` on the reverse proxy, with the load balancer declared in `WF_TRUSTED_PROXIES` |
 | WFA appliance (WFA 2.5.6 or later) | `trusted_cdn`, `trusted_cdn_origin_auth` and `trusted_proxies` in `node.json`. Earlier WFA ignores the first two |
 
-It requires Authenticated Origin Pulls with your own certificate at the load balancer. Nothing changes unless both settings are set.
+It requires Authenticated Origin Pulls with your own certificate at the load balancer. Nothing changes unless both `WF_TRUSTED_CDN` and `WF_TRUSTED_CDN_ORIGIN_AUTH` (on WFA, `trusted_cdn` and `trusted_cdn_origin_auth`) are set.
 
 ## MCP Exposure Listener (Port 8444)
 

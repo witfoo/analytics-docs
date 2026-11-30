@@ -101,7 +101,7 @@ WFA 2.5.6 and later read four more `node.json` keys. The wizard does not set the
 | --- | --- |
 | `graph_node_touch_seconds` | How long, in seconds, the graph processor reuses one resolution of an artifact's client, server and user nodes. A node's "last observed" time can be up to this old. `0` turns the cache off; a value above 3600 is lowered to 3600. Unset, the default of 60 applies |
 | `graph_node_ports_trim` | `false` postpones the one-time service-port trim that 1.2.1 runs at its first start. Remove the key later and the trim resumes where it stopped |
-| `trusted_cdn` | The CDN in front of your load balancers (`cloudflare`). Off by default and not recommended yet. See [TLS Configuration](tls.md#behind-cloudflare-off-by-default) |
+| `trusted_cdn` | The CDN in front of your load balancers (`cloudflare`). Off by default and not supported for production use in 1.2.1. See [TLS Configuration](tls.md#behind-cloudflare-off-by-default) |
 | `trusted_cdn_origin_auth` | The acknowledgement `trusted_cdn` needs (`own-cert-aop`) |
 
 A re-run of `wfa configure` or `wfa fetch` writes `node.json` without these keys, as it does without `trusted_proxies`. Add them again after each re-run.

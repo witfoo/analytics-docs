@@ -188,7 +188,7 @@ See [Connecting AI Clients & Marketplaces](connect-clients.md).
 
 ## Relay errors
 
-When the relay cannot complete a request, its answer carries an `X-Relay-Error` header that names the cause. From relay 1.1.1 the relay no longer answers with a bare `502` or `504`. Common values:
+MCP relay 1.1.1 will be deployed to WitFoo's hosted relay after the 1.2.1 release. From then on, the relay itself no longer answers a request with a `502` or `504`: when it cannot complete a request, it answers with another status and an `X-Relay-Error` header that names the cause. Common values:
 
 | Status | `X-Relay-Error` | Meaning | What to do |
 | --- | --- | --- | --- |
@@ -198,7 +198,7 @@ When the relay cannot complete a request, its answer carries an `X-Relay-Error` 
 | `500` | `tunnel_dropped`, `appliance_timeout` | The request reached the appliance, or may have, and no answer came back. | Do not resend it automatically. See below. |
 
 !!! warning "A request that failed in flight may have run"
-    A relayed request that failed in flight answers `500` with no `Retry-After`. The relay cannot tell whether the appliance ran it, and an MCP tool call can change data. Do not resend it automatically: check the result first, for example by reading the work unit or record the call would have changed.
+    Once relay 1.1.1 is deployed, a relayed request that fails in flight answers `500` with no `Retry-After`. It may already have run: the relay cannot tell whether the appliance ran it, and an MCP tool call can change data. Do not resend it automatically: check the result first, for example by reading the work unit or record the call would have changed.
 
 ## Reconnecting
 

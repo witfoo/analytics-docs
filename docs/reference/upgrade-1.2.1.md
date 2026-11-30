@@ -195,7 +195,7 @@ Two are reduced, not removed:
 ### Signal Search and reports
 
 - **Signal Search timeline on high-volume appliances.** On high-volume appliances the Signal Search timeline can show only part of a time window longer than about 8 hours, or none of it (WitFoo's test, on a busy appliance), because its scan stops at a 10-second budget; the results list is not affected.
-- **Vulnerability report on very large organizations.** On an organization with a very large number of assets (about 134,000 in WitFoo's test), the Vulnerability report's list of hosts can fail to load: the request times out, because each page of the list reads every asset. If a read fails for another reason, the list can be incomplete without saying so.
+- **Vulnerability report on very large organizations.** On an organization with a very large number of assets (about 134,000 in WitFoo's test), the Vulnerability report's lists of hosts and CVEs can fail to load: the request times out, because each page of either list reads every asset. If a read fails for another reason, a list can be incomplete without saying so. When a list times out, its table shows "No vulnerability data available" instead of an error, while the summary counts above it, taken from the newest stored report in the selected date range, still show. The date range does not apply to these tables, and reloading the page repeats the same read.
 
 ### Dashboards and Product Pricing
 
@@ -214,7 +214,7 @@ Two are reduced, not removed:
 
 ### Ports and the edge
 
-- **Connections refused behind Cloudflare or another proxy.** On an appliance managed by WFA, the web port of the Analytics interface accepts at most 256 to 512 connections at a time, depending on the node's memory, and closes each new connection beyond that at once. A CDN or proxy in front of the appliance that opens many connections can reach that limit; behind Cloudflare each refused connection shows as error 525, and in WitFoo's test about every second request failed. WFA 2.5.8 has no node.json setting to raise the limit. The limit was the same in 1.2.0.
+- **Connections refused behind Cloudflare or another proxy.** On an appliance managed by WFA, the web port of the Analytics interface accepts a limited number of connections at a time, depending on the node's memory, and closes connections beyond it at once. A CDN or proxy in front of the appliance that opens many connections can reach that limit; behind Cloudflare each refused connection shows as error 525, and in WitFoo's test about every second request failed. WFA 2.5.8 has no node.json setting to raise the limit. The limit was the same in 1.2.0.
 
 ### AI Setup
 
