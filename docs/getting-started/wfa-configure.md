@@ -1,6 +1,6 @@
 # WFA Configure Wizard
 
-The `sudo wfa configure` command launches an interactive wizard that configures a WitFoo Appliance for its intended role. This page documents every step of the wizard in WFA 2.5.3, the WFA release that ships with WitFoo Analytics 1.2.0, including the prompts, options, and role-specific differences.
+The `sudo wfa configure` command launches an interactive wizard that configures a WitFoo Appliance for its intended role. This page documents every step of the wizard in WFA 2.5.3, the WFA release that shipped with WitFoo Analytics 1.2.0, including the prompts, options, and role-specific differences. WitFoo Analytics 1.2.1 ships with WFA 2.5.7, whose wizard can differ in detail from the steps below.
 
 ## Overview
 
@@ -267,6 +267,8 @@ You can re-run `sudo wfa configure` (or `sudo wfa fetch`) to change settings.
     A re-run of `wfa configure` or `wfa fetch` (including `wfa configure --license-file`) writes `node.json` without `trusted_proxies`. Add it again after each re-run, then run `sudo wfa restart`. See [TLS Configuration](../deployment/tls.md).
 
 The wizard does not set the MCP keys. To turn on MCP, add them to `node.json` by hand and run `sudo wfa restart`. They need WFA 2.5.1 or later. See [MCP Configuration](../ai/mcp/configuration.md).
+
+The wizard does not set `graph_node_touch_seconds`, `graph_node_ports_trim`, `trusted_cdn` or `trusted_cdn_origin_auth` either. They need WFA 2.5.6 or later. Add them to `node.json` by hand, then run `sudo wfa restart`; a re-run writes `node.json` without them, as it does without `trusted_proxies`. See [WFA Deployment](../deployment/wfa.md#wfa-256-and-later).
 
 ## What Happens Next
 

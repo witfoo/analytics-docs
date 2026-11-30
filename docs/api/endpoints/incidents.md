@@ -14,6 +14,7 @@ Incidents represent correlated security events that require investigation. The U
 | POST | `/v1/incidents/:id/notes` | Add a note | `work_units:write` |
 | GET | `/v1/incidents/:id/audit` | Get the audit log | `work_units:read` |
 | PUT | `/v1/incidents/:id/status-audit` | Update the status and record it in the audit log | `work_units:write` |
+| POST | `/v1/incidents/bulk` | Change the status of, or assign, several incidents in one request | `work_units:write` |
 
 ## Status Values
 
@@ -124,6 +125,56 @@ curl -X PUT "https://analytics.example.com/api/v1/incidents/d290f1ee-6c54-4b01-9
   -H "Content-Type: application/json" \
   -d '{"status_id": 3}'
 ```
+
+### Setting the Current Status
+
+Setting an incident to the status it already has is a no-op. The request still succeeds, but it writes no audit row, sends no event or notification and runs no playbook. A playbook that relied on a same-status write to fire does not fire.
+
+---
+
+## POST /v1/incidents/bulk
+
+Apply one change to several incidents. Each incident goes through the same path as a change made to it alone, so status changes are audited and their notifications and playbooks run as they would for one incident.
+
+### Request Body
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `op` | string | Yes | `status`, `assign` or `assign_ai` |
+| `incident_ids` | array of UUID | Yes | At most 200 incident IDs |
+| `params` | object | For `status` and `assign` | See below |
+
+| Operation | `params` |
+| --- | --- |
+| `status` | `status_id`: an integer status ID (1-5) |
+| `assign` | `user_id` (UUID) and `user_email`. The user becomes the primary investigator unless `is_primary` is `false`. |
+| `assign_ai` | None. Answers **503** for the whole request when AI investigation is not enabled. |
+
+An unknown `op`, more than 200 IDs, or invalid `params` is refused with a **400** before any incident is changed.
+
+As with the single-incident route, an incident already in the requested status is left unchanged and counted as a success.
+
+### Example Request
+
+```bash
+curl -X POST "https://analytics.example.com/api/v1/incidents/bulk" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"op": "status", "incident_ids": ["d290f1ee-6c54-4b01-90e6-d701748f0851"], "params": {"status_id": 2}}'
+```
+
+### Response
+
+```json
+{
+  "op": "status",
+  "requested": 1,
+  "succeeded": 1,
+  "failed": []
+}
+```
+
+Each entry in `failed` names the `incident_id`, a `code` (`conflict`, `not_found`, `invalid_id`, `canceled` or `error`) and an `error` message. `succeeded` plus the number of `failed` entries always equals `requested`.
 
 ---
 

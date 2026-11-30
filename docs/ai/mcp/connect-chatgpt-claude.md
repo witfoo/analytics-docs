@@ -91,7 +91,7 @@ endpoint tools, identity providers, cloud accounts, email security and the rest.
   [Integration Guides](../../conductor/integrations/index.md).
 - The [Integration Catalog](../../reference/integration-catalog.md) lists every parser, pull connector,
   exporter and processor in the current release.
-- **NetFlow and IPFIX** go to UDP port 2055 (published by WFA 2.5.1 and later (install WFA 2.5.5, the current release); the collector needs analytics 1.2.0 or later). The collector is **off
+- **NetFlow and IPFIX** go to UDP port 2055 (published by WFA 2.5.0 and later; install WFA 2.5.7 or later, the release that ships with 1.2.1; the collector needs analytics 1.2.0 or later). The collector is **off
   until you switch it on**: in the Conductor UI, **Admin → Settings → Log Servers**, turn on
   **UDP/2055 (NetFlow / IPFIX)** (see [Log Servers](../../conductor/ui/log-servers.md)).
 - Check that data is flowing: **Signals → Search** shows recent artifacts, and the Conductor UI
@@ -124,7 +124,7 @@ An administrator does this once per appliance, at the appliance's shell. See als
 [AI-Connector Relay](relay.md).
 
 !!! info "Requires analytics 1.2.1 or later"
-    The relay itself needs WFA 2.5.1 or later (install WFA 2.5.5, the current release) and analytics 1.2.0 or later. The single address
+    The relay itself needs WFA 2.5.1 or later (install WFA 2.5.7 or later, the release that ships with 1.2.1) and analytics 1.2.0 or later. The single address
     (`https://mcp-relay.witfoo.com/mcp`) needs **WFA 2.5.5** and **analytics 1.2.1**.
 
 1. **Turn on the MCP HTTP transport.** In `/witfoo/configs/node.json`, set:
@@ -302,9 +302,12 @@ does not include that permission: ask your administrator.
 ## Read and write tools, and permissions
 
 From analytics 1.2.1 the MCP server has 58 tools: 35 that only read, and 23 that make changes (analytics 1.2.0 has 44, of which 28 only read).
+In 1.2.1 the eight `manage_*` tools of 1.2.0 are replaced by single-purpose tools, so each tool either only
+reads or makes changes. See [Replaced in 1.2.1](tools.md#replaced-in-121).
 
-- **Read tools** search and read: work units and their evidence, graph nodes, artifacts, dashboards,
-  reports, audit findings, chat, observations and system health.
+- **Read tools** search and read: work units and their evidence, notes, assignments and tasks, graph
+  nodes, artifacts, dashboards, reports, audit findings, chat, observations, playbooks, work collections,
+  business settings and system health.
 - **Write tools** make changes: update a work unit's status, add a note or a task, create a dashboard,
   run a playbook or a responder job, send a chat message, generate a report, and so on.
 
@@ -407,7 +410,7 @@ the other routes.
 
 ### The per-appliance relay address
 
-Every appliance with the relay on (WFA 2.5.1 or later, install WFA 2.5.5, and analytics 1.2.0 or later) also has its own relay
+Every appliance with the relay on (WFA 2.5.1 or later, install WFA 2.5.7 or later, and analytics 1.2.0 or later) also has its own relay
 address, `https://mcp-relay.witfoo.com/h/<appliance code>/mcp`. Apps can sign in there when the
 appliance is set to its own relay address, and it is the address for clients that send a **personal MCP
 key** (created under **Profile → Security → MCP connections**). A connector shared by a whole team takes

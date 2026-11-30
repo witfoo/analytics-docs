@@ -72,6 +72,14 @@ can reuse the same IAM user — just add the Security Hub policy.
 5. Toggle **Enabled** to on
 6. Click **Save**
 
+### Endpoint
+
+The connector always uses the standard regional Security Hub address for the
+**Region** you set: `https://securityhub.<region>.amazonaws.com`, or
+`amazonaws.com.cn` for a China Region. From 1.2.1 a `host` value saved through
+this form is ignored, so a FIPS endpoint or a VPC endpoint named by its own
+address is no longer reachable through this connector.
+
 ## Step 3: Validate Data Flow
 
 After saving, verify the integration is working:

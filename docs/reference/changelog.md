@@ -2,6 +2,140 @@
 
 Version history for WitFoo products.
 
+## v1.2.1 (December 2026)
+
+Patch release that follows 1.2.0, with security and maintenance changes. While a node has a virus scanner, an attachment can be downloaded only after a scan finds it clean; Analytics notification rules now send notifications; the MCP connector's eight `manage_*` tools are replaced by single-purpose tools; and the Conductor syslog exporter sends over TCP and TLS as well as UDP. Read **Action required** below before you upgrade. Upgrade from 1.2.0; ships alongside **WFA 2.5.7**, **Conductor 1.11.0** and **Console 1.10.1**, with Intel 1.0.3, Licensing 1.1.1 and MCP relay 1.1.1. The steps, the changes that need no action, rollback and the known limitations are in [Upgrading to 1.2.1](upgrade-1.2.1.md). [Full release notes.](https://github.com/witfoo/release-notes/blob/main/releases/1.2.1.md)
+
+### Action required
+
+- **Console behind a load balancer** — name the load balancer in `node.json` `trusted_proxies` **before** you upgrade. Until it is named, every node that registers through the load balancer shares one request budget, so nodes can be delayed registering
+- **Cassandra cluster run outside WFA** — **before** you upgrade, mount on every node a key and certificate signed by one certificate authority, with that CA bundle, or the nodes cannot connect to each other
+- **MCP `manage_*` tools** — the eight `manage_*` tools are replaced by single-purpose tools. Change every script or automation that names an old tool; an AI assistant picks up the new names the next time it lists the tools. Until 1.3.0 a call to an old name does nothing and returns an error naming its replacements
+- **Compliance CSV** — the export gains a Family column at position 2. Update scripts that read it by column position
+- **Responder jobs activated from templates** — after the upgrade, check that each is still Active with your settings. If an earlier restart had reverted one, activate it and re-apply your settings once
+- **Work Definitions turned off** — Degraded Service/Hardware, Web Reconnaissance, AI Agent Activity and the five ATT&CK chain Work Definitions are turned off in every organization at the first 1.2.1 start. Turn on again the ones you use; the choice now persists
+- **Notification rules** — review your rules right after upgrading, not before. Rules "deleted" before 1.2.1 were not deleted and, if enabled, can send after the upgrade
+- **System-event rules** — on a multi-tenant appliance, create rules for the disk capacity, licence and artifact-loss events in the appliance's own organization. A rule saved in another organization is accepted but never sent
+- **Same-status writes** — setting a work unit to the status it already has is now a no-op: no audit row, no event and no playbook run. A playbook that relied on it stops firing
+- **Google Cloud SCC, AWS GuardDuty and AWS Security Hub** — the SCC connector accepts only `https://<name>.googleapis.com` on port 443 (an empty field keeps the default) and refuses Private Service Connect and sovereign-cloud hosts at setup; the appliance must resolve `*.googleapis.com` through its own DNS to a public address. A `host` saved through the GuardDuty or Security Hub form is ignored, so a FIPS endpoint or a VPC endpoint named by its own address is no longer reachable through those connectors
+
+### MCP connector
+
+- **Single-purpose tools** — the eight `manage_*` tools are split into tools that each do one thing. An app connected with read-only access can now list notes, assignments, tasks, playbooks and work collections and read business settings. MCP keys and app connections made on 1.2.0 keep working, and the in-app AI chat is not affected
+- **503 when a credential cannot be checked** — when the appliance cannot check an MCP credential in time, the client gets `503` with `Retry-After` instead of `401`, so it keeps a valid key and retries
+- **Remediation guidance for seeded audit checks** — an AI assistant now gets guidance from the check's newest finding instead of "check not found"
+- **MCP relay 1.1.1** — when the relay cannot complete a request, its error names the cause in an `X-Relay-Error` header. A relayed request that failed in flight answers `500`: it may have run, so do not resend it automatically
+- **Faster relay reconnect** — on the appliance, shipped with 1.2.1: when the relay's edge cuts a working relay connection, the appliance reconnects within a second instead of after 5 to 30 seconds. A connection that drops soon after it came up is still retried after a delay. See [AI-Connector Relay](../ai/mcp/relay.md#reconnecting)
+
+### Users and sessions
+
+- **Signing in just after a password change** — signing in within a second of changing your password, or of ending your sessions, now waits a moment and signs you in
+- **Access Not Permitted** — a page you cannot open now takes you to the Access Not Permitted page, not the home page. That page links to the pages you can open, shows its text in your language and no longer offers a Request Access email
+- **Tenant administration** — a platform administrator can open it whatever their roles; an organization administrator who is not a platform administrator is refused
+- **Reporter menus** — show only the reports you can open
+
+### Signal Search
+
+- **The query and page are kept in the address bar** — a reload opens the same query and page over the time range your browser stored
+- **What re-runs a search** — paging, Refresh, Retry and the alarms-only toggle re-run the search you ran, not text typed and not submitted
+- **Unknown severity bucket** — artifacts with no severity are counted, and clicking the bucket no longer fails
+- **Facet totals** — no longer count an artifact twice when the message broker delivered it twice
+- **ATT&CK tactic matches are context** — a signal whose only lead-rule matches are the ATT&CK tactic rules (100 to 113) is no longer counted as an alarm. Signals stored before the upgrade keep their stored flag
+
+### Reports
+
+- **Tool Effectiveness and Compliance Readiness redesigned** — visual only, apart from the Compliance CSV's new Family column
+- **WitFoo Readiness Score** — AI Analysis on the Compliance report names the headline figure the WitFoo Readiness Score, with its formula, and the Executive report's AI Analysis uses the same name. A summary generated before the upgrade keeps its old wording until you click Refresh
+- **Frameworks with nothing to measure read N/A** — not a failing 0%. A measured 0% still shows 0%
+- **AI Analysis summaries are reused whatever your time zone** — a browser whose date differs from UTC's no longer causes a new, chargeable summary
+- **Scheduled delivery after a restart** — the first delivery carries the Audit and Threat Model reports
+- **Node Search** — the Compliance Frameworks section, missing since 1.1.0, is back
+- **Microsoft 365 Auditor** — CIS-M365-1.1.1 now credits enforced Conditional Access that requires MFA and blocks legacy authentication for all users and apps when security defaults are off; CIS-M365-1.2.1 uses the same, stricter legacy-authentication rule. Both results can change at the first run after the upgrade
+
+### Conductor and Console
+
+- **Syslog export over TCP and TLS** (Conductor 1.11.0) — the syslog exporter sends over TCP and TLS (RFC 5425) as well as UDP. Its label changes from **UDP Syslog** to **Syslog (UDP, TCP, TLS)**; existing UDP connectors keep working
+- **UDP syslog to a host name** — a UDP syslog exporter whose server is a host name now sends to that host
+- **Slack notifications as plain text** (Conductor 1.11.0) — agent alerts and the Slack channel test; text longer than Slack allows is shortened
+- **Recent Config Changes shows each push's outcome** (Console 1.10.1) — Applied; Applied, with a warning; Failed; or Not resent (sent before upgrade)
+- **Node settings after a helper restart** — a change pushed while the appliance's configuration helper was restarting is delivered when it reconnects
+- **Container Status** — shows "Running (unhealthy)" on nodes whose WFA sends the container list
+- **NetFlow and IPFIX in the Conductor compose files** — UDP 2055 is published on the signal server; the listener is still turned on in the Conductor UI
+- **Interrupted database upgrades** — a Conductor or Console upgrade step that fails is retried at the next start instead of being recorded as done
+- **Vrax import cards** — say whether a credential is saved, and when
+
+### Ports and the edge
+
+- **Visitor addresses behind Cloudflare** (off by default, not recommended yet) — behind Cloudflare and a declared load balancer, the reverse proxy can key requests on the visitor's address. See `WF_TRUSTED_CDN` in [Environment Variables](environment-variables.md#edge-proxies-and-origins)
+
+### Notifications
+
+- **Notification rules send notifications** — before 1.2.1 a stored rule was read back empty, so no rule-driven notification was sent and the rules list showed blank rows. Enabled rules are now evaluated, and the list shows each rule's name and state
+- **Artifact-loss events** — rules can select "Artifacts Lost Before Storage", "Artifact Loss Ended" and "Artifact Loss State Unknown". Artifact loss also shows in the page-top banner and the system status API for users of the appliance's own organization who can view system health
+- **The rule form** — offers only events that can trigger a rule, saves the cooldown you enter (0 to 1440 minutes, starting at 0), and offers Minimum Severity as Low to Critical
+- **Status changes made through MCP or by the AI** — send notifications through matching rules, as a change made in the UI does
+- **Notification links** — point only at this appliance's analytics UI, at the address set as `mcp_oauth_ui_url` (`MCP_OAUTH_UI_URL`), or are left out. `ANALYTICS_BASE_URL` and `PUBLIC_BASE_URL` are no longer read
+
+### Work units
+
+- **Select several work units at once** — change their status, assign them to an analyst or the AI agent, or add them to a collection. Each is checked as if changed by hand, and any that fail are listed and left selected
+- **AI assignment keeps a finished work unit's status** — assigning a Resolved or Closed work unit to the AI agent no longer reopens it
+- **The Assign to AI dialog** — says which tasks the AI completes and which it leaves Blocked. A task whose AI analysis comes back empty is left Blocked with the note "AI returned no analysis"
+- **Your Work Definitions are kept** — a Work Definition an administrator creates or edits is recorded as theirs, and an on/off choice persists across restarts
+- **A status you set is kept** — a work unit moved out of Disrupted is no longer set back by the next disruption check on a block it had already acted on
+- **Severity on the work unit page** — now shows the work unit's severity correctly; before, Medium and High work units read Low, and Critical ones read Medium
+- **Notes name their author**, and the replay and the work-units list say when they cannot show everything
+- **User and file nodes are found again** on later sightings, so their lead rules accumulate
+- **Artifact storage on busy appliances** — the graph processor keeps at most 64 service ports on an asset and trims longer lists once, at first start
+- **Incident naming words** — adding a word no longer overwrites another, and a list you empty stays empty
+
+### Attachments and virus scanning
+
+- **Downloads only after a clean scan** — while a node has a virus scanner, an attachment can be downloaded only after a scan finds it clean. A file waiting for a scan shows "Waiting for a virus scan", and a file found infected is quarantined. Downloads of certification evidence from the Certify pages are unchanged
+- **Files stored without a scan are rescanned** automatically in the background, and an upload the scan cannot take is refused with a message saying why
+- **Uploads over 4 MiB** from the analytics UI now succeed
+- **A node with no virus scanner** — serves attachments marked "not scanned", and the Health page warns
+
+### Responder and playbooks
+
+- **Changes to built-in content survive restarts** — edits to the nine built-in playbooks, the built-in responder job templates and the built-in dashboards survive a restart, a reboot or an upgrade, and a deleted one stays deleted. One deleted before the upgrade is created once more at the first 1.2.1 start; delete it again and it stays deleted
+- **Playbook saves are validated** — an invalid playbook is refused with the step named, and the API answers `400` with the rule instead of `500`
+- **Playbooks with repeated or missing step IDs** open in the editor and the Response panel
+- **The responder editor** follows Back, Forward and Save, and Activate and Disable work on a responder opened from a link
+
+### UI
+
+- **Pages that fit a phone** — Work Units, Node Search, Signal Search, the Compliance and Vulnerability reports, dashboards and a work unit's page fit a 390 px screen
+- **Accessibility and contrast** — help-tip buttons have an accessible name, and data-table links meet 4.5:1 contrast
+- **Severity colours** — Signal Search severity badges take the app's severity colours
+- **Languages** — more of the UI follows your language, including the Response tab's task panel and the Assign to AI dialog
+- **Branding is checked more strictly** — an SVG logo, saved font family or custom CSS that no longer passes must be uploaded or corrected again
+- **The header keeps the user menu on screen** at desktop widths, and a custom logo is capped at 100 px wide
+- **Slow dashboard reads say so** — a widget whose data did not arrive in time shows an error instead of an empty widget
+
+### Also fixed
+
+- **The database container could hang at start** — on a host where the Cassandra container hung at start with one CPU core busy, the database never started and the services that need it did not come up. The container no longer uses the component that hung
+
+### Security
+
+- **Attachment access control and attachment scanning hardened**
+- **SAML sign-in checks assertions more strictly** in Analytics, Conductor and Console. If SAML sign-in fails after the upgrade, check that your identity provider sends complete, standards-conformant assertions
+- **No built-in TLS key in the Cassandra image** — Cassandra uses the key and certificate mounted for it, or generates its own
+- **Vulnerability-scanned publishes** — every 1.2.1 image publish is gated by a vulnerability scan of its third-party Go code
+
+### Dependencies
+
+- **NATS server 2.14.10** (from 2.12.15) — stored messages are read in place at the first start. On a disk error the broker now stops that stream and reports itself unhealthy, and after an unclean shutdown a consumer whose saved position does not match its stream is reset to match
+- **Go 1.26.11**, clearing known standard-library advisories
+- **SvelteKit 2.70.4** in the Analytics, Console and Conductor UIs
+- **DOMPurify 3.4.17** for every copy these UIs load
+- **Go libraries** — echo, `golang.org/x/net`, `x/crypto`, `x/text` and their companions are updated
+
+### Upgrade Notes
+
+- **Read the upgrade guide first** — the steps before you upgrade, what to install on WFA appliances, the changes that need no action, rollback to 1.2.0 and the known limitations are in [Upgrading to 1.2.1](upgrade-1.2.1.md)
+
 ## v1.2.0 (2026-11-08)
 
 Minor release that completes the **MCP connector** and the controls around it. AI clients such as Claude Desktop, Cursor and Claude Code connect with a personal key each user creates, or by signing in through the appliance's own OAuth 2.1 authorization server; every connection acts as a real user with that user's permissions. Also new: an optional **AI-connector relay**, **user disable and enable** with session controls, tighter published ports, Signal Search filters that apply to the whole time range, a **Vrax** threat-intelligence import, and seven new Conductor pull connectors with a NetFlow and IPFIX collector. **Action required** before upgrading a Docker Compose stack: set `AUTH_CONFIG_ENCRYPTION_KEY`. Upgrade from 1.1.5; ships alongside **WFA 2.5.3**, **Conductor 1.10.0** and **Console 1.10.0** (Conductor nodes run the 1.2.0 images). [Full release notes.](https://github.com/witfoo/release-notes/blob/main/releases/1.2.0.md)

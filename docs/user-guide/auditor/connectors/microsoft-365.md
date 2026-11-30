@@ -56,10 +56,30 @@ your enabled compliance frameworks.
 3. After the run completes, open the **Findings** tab — Microsoft 365 findings appear
    with severity, evidence, framework mappings, and remediation guidance.
 
+## Conditional Access checks (1.2.1)
+
+From 1.2.1, two checks judge Conditional Access by one rule.
+
+**CIS-M365-1.1.1 — Security defaults or equivalent Conditional Access enforced.** The check passes when security defaults are on. With security defaults off, it passes when enforced Conditional Access policies (turned on, not report-only):
+
+- apply to all users and all cloud apps, with no excluded apps and no conditions;
+- require MFA; and
+- block legacy authentication, both Exchange ActiveSync and other clients, in one policy or several.
+
+A policy that offers another way through instead of MFA, such as a compliant device, does not count. Excluded users and groups, such as emergency-access accounts, are allowed and are named in the evidence. The evidence also names each policy that was not counted, with the reason.
+
+If security defaults are off and the Conditional Access policies cannot be read, the check reports an error.
+
+**CIS-M365-1.2.1 — Legacy authentication blocked.** The check uses the same legacy-authentication rule. A block that applies only to some users or apps, or only under a condition, does not count. The check fails if the counted blocks leave Exchange ActiveSync or other clients unblocked.
+
+!!! note "After upgrading to 1.2.1"
+    The results of these two checks can change at the first Auditor run after the upgrade. Findings stored before the upgrade are unchanged. After a rollback to 1.2.0, the next run judges both checks by the 1.2.0 rule again.
+
 ## Troubleshooting
 
 - **Authentication failed** — verify the client secret and tenant/client ids.
 - **Insufficient privileges** — ensure read-only Graph application permissions are granted with admin consent.
+- **CIS-M365-1.1.1 reports an error** — with security defaults off, the check must read the tenant's Conditional Access policies; ensure the granted Graph permissions allow it.
 - **Secret expired** — rotate the Entra client secret and update the connector.
 
 ---

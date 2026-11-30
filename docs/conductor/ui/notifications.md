@@ -29,6 +29,9 @@ Channels define where notifications are delivered. Multiple channels can be acti
 | **Channel** | Target channel (e.g., `#alerts`) |
 | **Username** | Bot display name |
 
+!!! note "Slack messages are plain text (Conductor 1.11.0)"
+    Agent alerts and the Slack channel test are sent as plain text, shown exactly as written. Text longer than Slack allows is shortened. Desktop and mobile notifications show only the first line (the event type and message); the details and agent lines appear in the message in the channel. The event type is no longer bold, and the details and agent lines are no longer monospace.
+
 ### Webhook
 
 | Setting | Description |

@@ -34,6 +34,9 @@ Connect to an LDAP directory (Active Directory, OpenLDAP) for centralized authen
 
 SAML 2.0 single sign-on integration for enterprise identity providers.
 
+!!! note "Stricter assertion checks in 1.2.1"
+    From 1.2.1, SAML sign-in to Analytics, Conductor and Console validates assertions more strictly. If SAML sign-in fails after the upgrade, check that your identity provider sends complete, standards-conformant assertions.
+
 ### Core Settings
 
 | Setting | Description |

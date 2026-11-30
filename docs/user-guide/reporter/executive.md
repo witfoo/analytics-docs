@@ -29,6 +29,13 @@ FTE Ratio is FTE Needed ÷ FTE Budgeted × 100. Lower is better: at or below 100
 
 Percentages are rounded as your browser formats numbers, so -15.45 shows as -15.5%.
 
+## AI Analysis
+
+**AI Analysis** summarizes the page with your configured AI provider. It names the headline readiness figure the **WitFoo Readiness Score**, the same name the Compliance Readiness report uses.
+
+!!! note "Summaries from before 1.2.1"
+    A summary generated before 1.2.1 keeps its earlier wording until you click **Refresh** on AI Analysis.
+
 ## True Positive Classification
 
 TP/FP classification uses incident status IDs:

@@ -1,6 +1,6 @@
 # Integration Catalog
 
-WitFoo release 1.2.0 includes **338 integrations** that an operator can enable in the Conductor: 273 parsers, 48 pull connectors, 13 exporters and 4 pipeline processors.
+WitFoo release 1.2.1 includes **338 integrations** that an operator can enable in the Conductor: 273 parsers, 48 pull connectors, 13 exporters and 4 pipeline processors.
 
 An integration is any of four kinds:
 
@@ -9,7 +9,7 @@ An integration is any of four kinds:
 - **Exporter**: sends WitFoo's artifacts to another system.
 - **Pipeline processor**: filters or enriches artifacts on their way through the Conductor.
 
-This catalog is generated from the registries of release 1.2.0 itself and lists what an operator can switch on in the Conductor UI. It is regenerated for every release; a count anywhere else in this documentation follows it.
+This catalog is generated from the registries of release 1.2.1 itself and lists what an operator can switch on in the Conductor UI. It is regenerated for every release; a count anywhere else in this documentation follows it.
 
 ## Pull connectors (48)
 
@@ -78,7 +78,7 @@ This catalog is generated from the registries of release 1.2.0 itself and lists 
 | S3 Object Storage | Export artifacts to S3-compatible object storage (AWS S3, MinIO, Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces). Batches artifacts as compressed NDJSON objects with time-based partitioning. |
 | SCP Transfer | The SCP Transfer exporter allows you to accumulate data into a file up to a size limit and securely transfer files over SSH. Ensure that the target server is configured to accept SCP connections. |
 | Splunk | The Splunk exporter allows you to send data to a Splunk HEC Event Collector endpoint. |
-| UDP Syslog | The UDP Syslog exporter allows you to export data to a UDP syslog server. |
+| Syslog (UDP, TCP, TLS) | The Syslog exporter sends data to a syslog server over UDP, TCP or TLS (RFC 5425), with octet-counted or newline framing over TCP and TLS. |
 | USM Anywhere | Export artifacts via webhook to LevelBlue USM Anywhere (formerly AlienVault). Sends batched JSON with gzip compression to the webhook API. |
 | WitFoo Analytics (HTTP) | Export artifacts over HTTP to the artifact-ingestion service of a WitFoo Analytics appliance, each batch signed with an HMAC-SHA256 secret. On an all-in-one Conductor this exporter is configured automatically; edit it here to point it elsewhere. The WebSocket reporter (Analytics Reporter (WebSocket)) is the other way to reach the same appliance: enable one or the other for an appliance unless you intend to deliver every artifact to it twice. |
 

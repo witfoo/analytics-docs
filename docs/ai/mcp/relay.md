@@ -12,8 +12,8 @@ The AI-connector relay gives an AI marketplace or MCP client an address that rea
 
 ## Requirements
 
-- WFA 2.5.1 or later on the appliance (install WFA 2.5.4, the current release), which provides `wfa mcp-relay`.
-- Analytics 1.2.0 images.
+- WFA 2.5.1 or later on the appliance (install WFA 2.5.7 or later, the release that ships with 1.2.1), which provides `wfa mcp-relay`.
+- Analytics 1.2.0 or later images.
 - The MCP HTTP transport turned on: `"mcp_http_enabled": true` in `node.json`. `wfa mcp-relay enable` does not change it, and refuses while it is off, because a tunnel to an appliance whose MCP endpoint answers `404` relays nothing. See [Turning MCP On](configuration.md).
 - A current licence that includes the MCP connector: Analytics Pro, Analytics Max or Reporter Pro. The relay is stricter than the appliance's own MCP endpoint: it refuses a licence it cannot place. See [MCP Licensing](licensing.md).
 - Outbound HTTPS from the appliance to `mcp-relay.witfoo.com` on port 443. No inbound port is opened.
@@ -185,6 +185,24 @@ The relay forwards each request as it arrived, so a client works when it can do 
 - **An app that signs in with OAuth** works when app sign-in is configured on the appliance (`mcp_public_url` and `mcp_oauth_ui_url`) and the browser of the person who approves can reach the analytics UI. See [App Sign-in (OAuth 2.1)](oauth.md).
 
 See [Connecting AI Clients & Marketplaces](connect-clients.md).
+
+## Relay errors
+
+When the relay cannot complete a request, its answer carries an `X-Relay-Error` header that names the cause. From relay 1.1.1 the relay no longer answers with a bare `502` or `504`. Common values:
+
+| Status | `X-Relay-Error` | Meaning | What to do |
+| --- | --- | --- | --- |
+| `503` | `tunnel_offline` | The appliance has no relay connection right now. | Retry after the `Retry-After` time. Check `wfa mcp-relay status` on the appliance. |
+| `503` or `429` | `overloaded` | The relay or the appliance's connection is busy, and the request did not run. | Retry after the `Retry-After` time. |
+| `429` | `rate_limited` | Too many requests. | Retry after the `Retry-After` time. |
+| `500` | `tunnel_dropped`, `appliance_timeout` | The request reached the appliance, or may have, and no answer came back. | Do not resend it automatically. See below. |
+
+!!! warning "A request that failed in flight may have run"
+    A relayed request that failed in flight answers `500` with no `Retry-After`. The relay cannot tell whether the appliance ran it, and an MCP tool call can change data. Do not resend it automatically: check the result first, for example by reading the work unit or record the call would have changed.
+
+## Reconnecting
+
+On analytics 1.2.1, when the relay's edge cuts a relay connection that had been working (still carrying messages a minute or more after it came up), the appliance reconnects within a second, instead of after 5 to 30 seconds as in 1.2.0. A connection that drops soon after it came up is still retried after a delay.
 
 ## Limits
 

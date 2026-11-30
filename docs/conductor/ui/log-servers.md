@@ -33,7 +33,7 @@ Things to know:
 - **It is off by default.** A new node leaves UDP/2055 and HTTP/8008 off. A node upgraded from 1.1.x has no NetFlow record, so UDP/2055 stays off until you switch it on.
 - **No TLS or authentication.** NetFlow over UDP is unauthenticated by protocol, the same trust posture as syslog on UDP/514. Restrict who can reach the port at your firewall.
 - **Reachability on WFA appliances.** WFA 2.5.1 and later publish 2055/udp on Conductor and AIO + Conductor appliances and open it in the host firewall. Under WFA 2.4.x the port is not published: upgrade WFA to 2.5.3, or publish it by hand.
-- **Docker Compose.** The compose files do not publish 2055/udp. Add `2055:2055/udp` to the signal server's ports.
+- **Docker Compose.** From 1.2.1 the Conductor compose files publish `2055:2055/udp` on the signal server, so you no longer add it by hand. The listener still has to be enabled here.
 - **After a NATS data clear**, the NetFlow listener is not restored. Enable it again under Log Servers.
 - **Enable it after the node has started.** If the NetFlow listener is the only enabled server when the node first starts, the classic syslog and Beats servers are not set up.
 - **After a restart with a full flow-state store**, the collector can read stale flow baselines.
@@ -72,4 +72,4 @@ agent.
 
 ## Sending Syslog Out
 
-The syslog exporter (**UDP Syslog** on the Exporters page) sends over UDP only in 1.2.0. See [Exporter Configuration](exporters.md).
+The syslog exporter (**Syslog (UDP, TCP, TLS)** on the Exporters page) sends over UDP, TCP or TLS (RFC 5425). See [Exporter Configuration](exporters.md#syslog-udp-tcp-tls).

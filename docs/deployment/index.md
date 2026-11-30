@@ -13,15 +13,15 @@ WitFoo Analytics is a containerized security analytics platform deployed via Doc
 !!! warning "Hardware Requirements"
     Minimum hardware depends on the deployment role. See the [WFA Deployment](wfa.md) page for per-role specifications. An Analytics AIO + Conductor node needs at least 6 CPUs, 28 GB RAM and 200 GB of disk; an Analytics AIO node needs at least 4 CPUs, 20 GB RAM and 200 GB of disk.
 
-## Upgrading to 1.2.0
+## Upgrading to 1.2.1
 
-Release 1.2.0 has steps to take before you upgrade:
+Release 1.2.1 has steps to take before you upgrade:
 
-- **Docker Compose and standalone stacks** must set `AUTH_CONFIG_ENCRYPTION_KEY`, the key that seals stored secrets. No default ships, and every `docker compose` command refuses to run until it is set.
-- **WFA-managed appliances** update the Analytics images to 1.2.0 first, then install WFA 2.5.4 (or 2.5.3, which shipped with 1.2.0) soon after. On an appliance WFA owns the encryption key, so do not edit it by hand.
-- **Separate Conductor nodes** are upgraded with Analytics or before it.
+- **A Console behind a load balancer** must name the load balancer in `trusted_proxies` in `node.json`, then run `sudo wfa restart`. Until it does, nodes that register through the load balancer can be delayed. See [WFA Deployment](wfa.md#current-version).
+- **A Cassandra cluster run outside WFA** needs, on every node, a key and certificate signed by one certificate authority, mounted with that CA bundle. Without them the nodes cannot connect to each other. See [Cassandra TLS](tls.md#cassandra-tls).
+- **WFA-managed appliances** update the Analytics images to 1.2.1 and install WFA 2.5.7 or later. WFA 2.5.7 is the WFA release that ships with 1.2.1.
 
-See [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md) for every step and the known limitations.
+See [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) for every step and the known limitations. If you are upgrading from 1.1.x, also read [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md), which covers the steps that release added, such as setting `AUTH_CONFIG_ENCRYPTION_KEY` on Docker Compose stacks.
 
 ## Deployment Methods
 
@@ -190,4 +190,5 @@ The reverse-proxy automatically applies 7 OWASP security headers to all response
 - [Monitoring](monitoring.md) -- Prometheus metrics, Grafana dashboards, and alerting
 - [TLS Configuration](tls.md) -- HTTPS setup and certificate management
 - [Conductor Pipeline](conductor.md) -- Log collection and signal processing
-- [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md) -- Steps before and after the upgrade
+- [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) -- Steps before and after the upgrade
+- [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md) -- Steps for upgrading from 1.1.x

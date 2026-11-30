@@ -48,3 +48,13 @@ ghcr.io/witfoo-dev/console-ui:main
 ```
 
 For deployment configuration, see the [WFA Integration](../conductor/wfa-integration.md) guide.
+
+!!! warning "Behind a load balancer"
+    If the Console sits behind a load balancer, name the load balancer in the
+    `trusted_proxies` list of the Console node's `/witfoo/configs/node.json`
+    **before** upgrading to 1.2.1, then run `wfa restart`. The Console rate-limits
+    node self-registration and the deployment-config fetch per client address.
+    Until the load balancer is listed, every node registering through it shares
+    one request budget for those two requests, so nodes can be delayed
+    registering. A Console that follows a moving branch tag takes the new image
+    automatically when it is published, so make this change first.

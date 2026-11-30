@@ -54,3 +54,6 @@ The Node Enrichment page also holds the **Vrax threat intelligence** and **Vrax 
     From 1.2.0 the enrichment settings API (`/api/v1/enrichment-settings`) checks `signals:read` to read and `signals:manage` to change, on every request. Admin and Platform Admin are unchanged, and Analyst and ReadOnly can still read. Give `signals:manage` to any custom role that should change enrichment settings.
 
     A request that turns an enrichment setting on or off must state the value, for example `{"enabled": false}`. An empty body is refused with HTTP 400.
+
+!!! note "Upgrading to 1.2.1"
+    A STIX/TAXII enrichment setting saved earlier with an internal `server_url` (for example a private-network or loopback address, a cloud metadata address, or a name that always means the appliance itself) cannot be saved again until its address changes. Such an address was already refused at every poll.

@@ -61,7 +61,7 @@ Conductor consists of 7 core services, each running as an independent Docker con
 
 - **200+ Log Parsers** — Comprehensive coverage for firewalls, IDS/IPS, authentication systems, DNS, cloud platforms, endpoints, email security, and network infrastructure
 - **API Integrations** — Pull-based collection from Microsoft, Cisco, CrowdStrike, Palo Alto, Proofpoint, Okta, Cloudflare, cloud flow logs and [many more](integrations/index.md); the [Integration Catalog](../reference/integration-catalog.md) counts them for this release
-- **Export Destinations** — WitFoo Analytics, Splunk, OpenSearch, Microsoft Sentinel, CrowdStrike Falcon Next-Gen SIEM, USM Anywhere, S3, Azure Blob and Google Cloud Storage, SCP Transfer, UDP Syslog and Local Filesystem; see [Exporter Configuration](ui/exporters.md)
+- **Export Destinations** — WitFoo Analytics, Splunk, OpenSearch, Microsoft Sentinel, CrowdStrike Falcon Next-Gen SIEM, USM Anywhere, S3, Azure Blob and Google Cloud Storage, SCP Transfer, [Syslog (UDP, TCP, TLS)](ui/exporters.md#syslog-udp-tcp-tls) and Local Filesystem; see [Exporter Configuration](ui/exporters.md)
 - **NetFlow and IPFIX** — A flow collector on UDP 2055 for NetFlow v5, v7, v9 and IPFIX, off until enabled under [Log Servers](ui/log-servers.md)
 - **OCSF Export** — The object-storage and OpenSearch exporters can write OCSF 1.8.0 class objects
 - **Real-Time Dashboard** — WebSocket-driven monitoring with pipeline throughput, service health, and container metrics

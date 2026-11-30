@@ -37,6 +37,12 @@ Each node stores:
 
 Flags are set automatically by framework-based classification rules and can be manually overridden.
 
+### User Nodes and Later Sightings
+
+A user node and a file node without a hash are found again when the same user or file is seen later, so the node's lead rules accumulate and its first-seen time stays the first sighting's. A user first created without a domain is still found by a later sighting that carries one.
+
+A user once seen in an identity or account-management source, such as Entra ID, Active Directory or Okta, stays marked as a managed internal user when it is later seen in other sources, unless a classification rule says otherwise.
+
 ## Searching Nodes
 
 1. Navigate to **Graph** > **Nodes**
@@ -57,3 +63,5 @@ The detail page shows:
 ## Framework Association
 
 Nodes are associated with compliance frameworks via integer indices. The indices are assigned by sorting enabled framework machine names alphabetically. This mapping is used by compliance calculations to count nodes per framework.
+
+The **Graph** > **Nodes** search page shows a **Compliance Frameworks** section listing the compliance frameworks mapped to the products of the nodes shown.

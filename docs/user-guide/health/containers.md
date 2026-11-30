@@ -8,6 +8,21 @@ Open **Health** > **Containers**. The page lists every container in a table with
 
 The page works on an appliance that has been running for a long time. A slow container-health read answers "service unavailable" promptly instead of an error after 30 seconds.
 
+### Container State Tag
+
+The Health cards and the container pages tag each container with its state:
+
+| State | Color | Meaning |
+| --- | --- | --- |
+| **Healthy** | Green | Running, and not failing a health check |
+| **Unhealthy** | Red | Running, but Docker marks it unhealthy |
+| **Not Running** | Gray | Not running |
+
+The state tag is shown in your interface language. The filter selects and the health tag on **Health** > **Containers** are still in English.
+
+!!! note "Unhealthy containers in Conductor"
+    In Conductor, a node's **Container Status** tab shows a running container that the node reports as unhealthy as **Running (unhealthy)**, in red. The node's WFA must send the list of unhealthy containers: WFA 2.5.0 and later send it, and WFA 2.5.5 is the earliest you can install. On a node whose WFA does not send it, the tab shows the container's state as before. See [Container Status Tab](../../conductor/ui/dashboard.md#container-status-tab).
+
 ### Color-Coded Metrics
 
 | Threshold | Color |

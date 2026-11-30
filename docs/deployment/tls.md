@@ -32,6 +32,7 @@ When a load balancer or another proxy terminates TLS in front of WitFoo Analytic
 | --- | --- |
 | Docker Compose or a standalone stack | `WF_TRUSTED_PROXIES`, a comma-separated list of addresses or CIDRs |
 | WFA appliance (WFA 2.5.1 or later) | `trusted_proxies` in `/witfoo/configs/node.json`, for example `"trusted_proxies": ["192.0.2.10"]` |
+| Console behind a load balancer (the Console UI is the edge; there is no reverse proxy) | `trusted_proxies` in `/witfoo/configs/node.json`, then `sudo wfa restart`. Set it **before** you upgrade to 1.2.1: until it is set, every node that registers through the load balancer shares one registration and configuration request budget, so nodes can be delayed registering |
 
 With the list unset, what the reverse proxy trusts depends on how it serves:
 
@@ -48,11 +49,35 @@ Other rules:
 !!! warning "Re-running `wfa configure` or `wfa fetch` drops `trusted_proxies`"
     A re-run of `wfa configure` or `wfa fetch` (including `wfa configure --license-file`) writes `node.json` without `trusted_proxies`. Add it again after each re-run, then run `sudo wfa restart`.
 
+### Behind Cloudflare (off by default)
+
+From 1.2.1, behind Cloudflare and a load balancer, the reverse proxy can key each request on the visitor's address instead of Cloudflare's edge. This is off by default and **not recommended yet**: the reverse proxy's client-address handling behind Cloudflare is still being completed.
+
+| Deployment | Setting |
+| --- | --- |
+| Docker Compose or a standalone stack | `WF_TRUSTED_CDN=cloudflare` and `WF_TRUSTED_CDN_ORIGIN_AUTH=own-cert-aop` on the reverse proxy, with the load balancer declared in `WF_TRUSTED_PROXIES` |
+| WFA appliance (WFA 2.5.6 or later) | `trusted_cdn`, `trusted_cdn_origin_auth` and `trusted_proxies` in `node.json`. Earlier WFA ignores the first two |
+
+It requires Authenticated Origin Pulls with your own certificate at the load balancer. Nothing changes unless both settings are set.
+
 ## MCP Exposure Listener (Port 8444)
 
 The optional MCP exposure listener on port 8444 serves the MCP endpoint and the app sign-in endpoints for marketplace AI clients. It uses the same certificate as port 443, and serves plain HTTP when the appliance is configured for plain HTTP (`disable_tls` or `LB_MODE`).
 
 The default certificate is self-signed, so a client that checks the server certificate needs TLS terminated in front of port 8444 by a proxy or load balancer that holds a certificate for the name you publish. Declare that proxy or load balancer as a trusted proxy (above) before you point clients at it. See [MCP Exposure Listener](../ai/mcp/exposure-listener.md).
+
+## Cassandra TLS
+
+On a WFA appliance nothing changes: Cassandra keeps using the key and certificate WFA supplies.
+
+Outside WFA, from 1.2.1 the Cassandra image carries no TLS key of its own:
+
+- A key and certificate mounted for Cassandra are used. With nothing mounted, Cassandra generates its own on its first start and keeps them across restarts; a recreated container generates a new pair.
+- A Cassandra cluster needs one certificate authority. **Before you upgrade**, mount on every node a key and certificate signed by it, with the CA bundle. Without them the nodes cannot connect to each other.
+- If the mounted key and certificate cannot be used, Cassandra does not start and logs one `FATAL` line naming the problem.
+- The WitFoo services and `cqlsh` need no change. A client of your own that trusted the certificate built into the 1.2.0 image must stop relying on it.
+
+See [Docker Compose Reference](docker-compose.md#cassandra-tls) for the file names and mount path.
 
 ## Internal TLS
 

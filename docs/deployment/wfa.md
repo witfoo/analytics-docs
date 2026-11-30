@@ -66,9 +66,9 @@ The MCP settings in `node.json` (`mcp_http_enabled`, `mcp_exposure_enabled`, `mc
 
 ## Current Version
 
-**WFA 2.5.3** is the WFA release that ships with WitFoo Analytics 1.2.0. Install WFA 2.5.1 or later; we recommend 2.5.4, the current release, which also tightens the file permissions of the appliance's keys and configuration. WFA 2.5.0 was published briefly and withdrawn: it reduced the database's memory on many appliances and could stop it under heavy load. 2.5.1 restores it.
+**WFA 2.5.7** is the WFA release that ships with WitFoo Analytics 1.2.1. WFA 2.5.5 is the earliest release you can install; the changes and settings below need WFA 2.5.1 or later. WFA 2.5.4 and later also tighten the file permissions of the appliance's keys and configuration. WFA 2.5.0 was published briefly and withdrawn: it reduced the database's memory on many appliances and could stop it under heavy load. 2.5.1 restores it.
 
-Upgrade the Analytics images to 1.2.0 first, then install WFA 2.5.4 soon after. See [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md) for the full order.
+Upgrade the Analytics images to 1.2.1 and install WFA 2.5.7 or later. See [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) for the steps to take before you upgrade. If you are upgrading from 1.1.x, also read [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md).
 
 WFA 2.5.1 and later change the appliance in these ways:
 
@@ -89,6 +89,24 @@ WFA 2.5.1 and later change the appliance in these ways:
 
 !!! warning "Re-running `wfa configure` or `wfa fetch` drops `trusted_proxies`"
     A re-run of `wfa configure` or `wfa fetch` (including `wfa configure --license-file`) keeps the MCP settings but writes `node.json` without `trusted_proxies`. Add `trusted_proxies` again after each re-run, then run `sudo wfa restart`.
+
+!!! warning "A Console behind a load balancer"
+    On a Console behind a load balancer, add the load balancer's addresses to `trusted_proxies` in `/witfoo/configs/node.json` and run `sudo wfa restart` **before** you upgrade to 1.2.1. Until you do, every node that registers through the load balancer shares one registration and configuration request budget, so nodes can be delayed registering. See [TLS Configuration](tls.md#load-balancers-and-trusted-proxies).
+
+### WFA 2.5.6 and later
+
+WFA 2.5.6 and later read four more `node.json` keys. The wizard does not set them: add them to `node.json` by hand, then run `sudo wfa restart`. Earlier WFA releases ignore them.
+
+| Key | What it does |
+| --- | --- |
+| `graph_node_touch_seconds` | How long, in seconds, the graph processor reuses one resolution of an artifact's client, server and user nodes. A node's "last observed" time can be up to this old. `0` turns the cache off; a value above 3600 is lowered to 3600. Unset, the default of 60 applies |
+| `graph_node_ports_trim` | `false` postpones the one-time service-port trim that 1.2.1 runs at its first start. Remove the key later and the trim resumes where it stopped |
+| `trusted_cdn` | The CDN in front of your load balancers (`cloudflare`). Off by default and not recommended yet. See [TLS Configuration](tls.md#behind-cloudflare-off-by-default) |
+| `trusted_cdn_origin_auth` | The acknowledgement `trusted_cdn` needs (`own-cert-aop`) |
+
+A re-run of `wfa configure` or `wfa fetch` writes `node.json` without these keys, as it does without `trusted_proxies`. Add them again after each re-run.
+
+WFA 2.5.7 also changes two health reports. The cluster problem report for an unhealthy graph processor says that it may be losing artifacts or not answering. The database health check starts one Cassandra tool process instead of two, with a lighter start-up setting, so on a host short of CPU the database is less likely to be marked unhealthy while it is serving.
 
 ## Authentication Configuration
 

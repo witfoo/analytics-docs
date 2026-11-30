@@ -3,7 +3,7 @@
 This guide covers deploying a WitFoo Appliance (WFA) — the production deployment method for WitFoo Analytics. The WFA daemon manages containers, configuration, and lifecycle for all node roles.
 
 !!! tip "Upgrading an existing deployment?"
-    Read [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md) before you upgrade. It gives the order for WFA appliances and the steps that need action.
+    Read [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) before you upgrade. It lists what to install on WFA appliances and the steps that need action. If you are upgrading from 1.1.x, also read [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md).
 
 ## Prerequisites
 
@@ -167,7 +167,7 @@ This command lists the services the role runs. To see their state, run `sudo wfa
 - [Walk through the configure wizard](wfa-configure.md) in detail
 - [Complete first login and onboarding](first-login.md)
 - [Understand the architecture](architecture.md)
-- [Upgrade an existing deployment to 1.2.0](../reference/upgrade-1.2.0.md)
+- [Upgrade an existing deployment to 1.2.1](../reference/upgrade-1.2.1.md) (from 1.1.x, see also [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md))
 
 ---
 

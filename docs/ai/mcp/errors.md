@@ -33,9 +33,28 @@ For an admission refusal the client gets a general message. The specific reason 
 | 413 | A personal-key request on `/mcp` whose body is over 1 MiB | The request body is too large |
 | 429 | An app over its volume limit, or with 8 requests already in progress | Too many requests for this connection, with `Retry-After` |
 | 429 | A `/ws/chat` user already holds 5 open sessions, or the appliance is serving 100 | `too many open MCP sessions for this user; close one and retry`, or `this appliance is serving its maximum number of MCP sessions; retry shortly`, with `Retry-After: 30` |
-| 503 | A storage read failed while admitting an access token | MCP is temporarily unavailable, with `Retry-After: 5` |
+| 503 | A storage read failed while admitting an access token | MCP is temporarily unavailable: the credential could not be checked. Retry shortly. With `Retry-After: 5` and a JSON-RPC error body |
+| 503 | The database did not answer in time while checking a personal key, or a browser session on `/ws/chat` (from 1.2.1; earlier releases answered `401`) | MCP is temporarily unavailable: the credential could not be checked. Retry shortly. With `Retry-After: 5` and a JSON-RPC error body |
 | 503 | The node has no MCP authority configured | MCP is unavailable on this node |
 | 502 | The dispatcher cannot be reached | — |
+
+### When the credential could not be checked
+
+A `503` with `Retry-After` means the appliance could not check the credential, usually because its database did not answer in time. It says nothing about the credential itself. Keep the key or token, wait for the `Retry-After` time, and retry. Do not discard the key or start a new sign-in.
+
+The body is a JSON-RPC error, so a client shows its message instead of a parse error:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": null,
+  "error": {
+    "code": -32000,
+    "message": "MCP is temporarily unavailable: the credential could not be checked. Retry shortly.",
+    "data": {"reason": "credential_check_unavailable", "retry_after_seconds": 5}
+  }
+}
+```
 
 ### The licence refusal
 
@@ -60,6 +79,15 @@ A licence refusal is not a credential failure: keys and settings are untouched, 
 | --- | --- |
 | 404 | The HTTP transport is not turned on, so `/mcp` is not served at all. See [MCP Configuration](configuration.md). |
 | 405 | `GET /mcp`. The HTTP transport is stateless and issues no `Mcp-Session-Id`. |
+
+Where the node does not serve app sign-in, the protected-resource paths `/.well-known/oauth-protected-resource` and `/.well-known/oauth-protected-resource/mcp` answer `404` with a JSON body, so a client looking for sign-in details can read it. Earlier releases answered with plain text.
+
+```json
+{
+  "error": "oauth_not_enabled",
+  "message": "MCP app sign-in (OAuth) is not served by this node. Where this node serves MCP, connect with a personal MCP key in the X-MCP-Key or Authorization: Bearer header."
+}
+```
 
 ## Failed-authentication throttle on /mcp
 
@@ -107,6 +135,7 @@ So a revocation stops an active client on its next request, and closes an idle s
     A client that opens with a newer method, such as `server/discover`, can then fall back to `initialize`.
 
 - **A tool the user may not call.** Authorization runs before the tool, so a denied call is refused and the tool does not run.
+- **A retired `manage_*` tool.** Until 1.3.0, a call to one of the eight `manage_*` tools replaced in 1.2.1 runs nothing and is answered with a JSON-RPC error (`-32602`) that names its replacements, for example "manage_tasks was replaced in WitFoo 1.2.1 by list_tasks, create_task and update_task_status; call one of those". Change the call to one of the named tools. See [Replaced in 1.2.1](tools.md#replaced-in-121).
 - **A grant narrowed to read.** When an app's grant is narrowed to `mcp:read` after its token was issued, a write tool is refused inside the session with a JSON-RPC error whose message begins `authorization: insufficient_scope`.
 
 ## Origin

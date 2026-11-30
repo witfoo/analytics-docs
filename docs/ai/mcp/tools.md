@@ -1,6 +1,9 @@
 # MCP Tools
 
-WitFoo Analytics 1.2.0 serves 44 MCP tools: 28 read-only and 16 state-changing.
+WitFoo Analytics 1.2.1 serves 58 MCP tools: 35 read-only and 23 state-changing.
+
+!!! warning "The `manage_*` tools are replaced in 1.2.1"
+    The eight `manage_*` tools of 1.2.0 are replaced by single-purpose tools. Anything that calls an old name must change. See [Replaced in 1.2.1](#replaced-in-121).
 
 ## How tools are authorized
 
@@ -11,7 +14,7 @@ Every tool call runs as the connected user, with that user's live permissions. T
 
 `mcp:connect` is a gate, not a grant. A connected user reaches only the tools whose permissions they also hold. `mcp_info` and `get_system_health` need only `mcp:connect`.
 
-For the eight `manage_*` tools, the permission depends on the `action` argument. The arguments must carry exactly one string `action`. A missing, repeated, differently-cased or unlisted action is denied. See [Permissions for the manage tools](#permissions-for-the-manage-tools).
+Each tool needs one permission, set by the tool's name alone. No tool takes an argument that decides whether it reads or changes data, so a tool is either read-only or state-changing on every call.
 
 !!! info "Apps that sign in with OAuth"
     An access token also carries a scope. The scope is a second limit, never a grant beyond the tables.
@@ -29,11 +32,10 @@ Every tool carries a display title. The same text is in the tool's `title` field
 Each tool is also marked read-only or state-changing:
 
 - A read-only tool sets `readOnlyHint: true`.
-- A state-changing tool sets `destructiveHint: true`, so a client can ask before it runs.
+- A state-changing tool sets `destructiveHint: true`, so a client can ask before it runs, unless it only adds a new record and can change or remove nothing that exists. The seven additive tools set `destructiveHint: false`: `create_dashboard`, `create_responder_job`, `create_incident_note`, `create_playbook`, `create_task`, `create_work_collection` and `add_work_collection_members`.
+- Every tool states `openWorldHint`. It is `true` for the five tools that can reach outside the appliance's own data: `search_directory`, `send_chat_message`, `execute_playbook`, `execute_responder_job` and `update_incident_status` (a status change runs the organization's notification rules and playbooks).
 
-The eight `manage_*` tools are marked state-changing and destructive, because one tool name covers both reads and changes. Their `list` and `get` actions only read.
-
-The 16 state-changing tools are `create_dashboard`, `create_responder_job`, `execute_playbook`, `execute_responder_job`, `generate_report`, `send_chat_message`, `update_dashboard`, `update_incident_status`, and the eight `manage_*` tools.
+The 23 state-changing tools are `add_work_collection_members`, `assign_incident`, `create_dashboard`, `create_incident_note`, `create_observation`, `create_playbook`, `create_responder_job`, `create_task`, `create_work_collection`, `delete_observation`, `delete_playbook`, `delete_work_collection`, `execute_playbook`, `execute_responder_job`, `generate_report`, `remove_work_collection_members`, `send_chat_message`, `unassign_incident`, `update_business_settings`, `update_dashboard`, `update_incident_status`, `update_observation` and `update_task_status`.
 
 ## Tool reference
 
@@ -115,10 +117,13 @@ The 16 state-changing tools are `create_dashboard`, `create_responder_job`, `exe
 
 | Tool | Title | Read-only | Permission |
 | --- | --- | --- | --- |
-| `manage_incident_notes` | Manage Incident Notes | No | By action |
-| `manage_incident_assignments` | Manage Incident Assignments | No | By action |
+| `list_incident_notes` | List Incident Notes | Yes | `work_units:read` |
+| `create_incident_note` | Create Incident Note | No | `work_units:write` |
+| `list_incident_assignments` | List Incident Assignments | Yes | `work_units:read` |
+| `assign_incident` | Assign Incident | No | `work_units:write` |
+| `unassign_incident` | Unassign Incident | No | `work_units:write` |
 | `search_observations` | Search Observations | Yes | `observations:read` |
-| `get_incident_linked` | Get Incident Linked | Yes | `work_units:read` |
+| `get_incident_linked` | Get Linked Incidents | Yes | `work_units:read` |
 | `get_incident_suspicion_details` | Get Incident Suspicion Details | Yes | `work_units:read` |
 | `get_incident_audit_log` | Get Incident Audit Log | Yes | `work_units:read` |
 | `get_incident_facets` | Get Incident Facets | Yes | `work_units:read` |
@@ -129,21 +134,32 @@ The 16 state-changing tools are `create_dashboard`, `create_responder_job`, `exe
 
 | Tool | Title | Read-only | Permission |
 | --- | --- | --- | --- |
-| `manage_playbooks` | Manage Playbooks | No | By action |
+| `list_playbooks` | List Playbooks | Yes | `playbooks:read` |
+| `get_playbook` | Get Playbook | Yes | `playbooks:read` |
+| `create_playbook` | Create Playbook | No | `playbooks:write` |
+| `delete_playbook` | Delete Playbook | No | `playbooks:delete` |
 | `execute_playbook` | Execute Playbook | No | `playbooks:manage` |
 | `get_playbook_executions` | Get Playbook Executions | Yes | `playbooks:read` |
-| `manage_tasks` | Manage Tasks | No | By action |
-| `manage_work_collections` | Manage Work Collections | No | By action |
-| `manage_collection_members` | Manage Collection Members | No | By action |
+| `list_tasks` | List Tasks | Yes | `work_units:read` |
+| `create_task` | Create Task | No | `work_units:write` |
+| `update_task_status` | Update Task Status | No | `work_units:write` |
+| `list_work_collections` | List Work Collections | Yes | `collections:read` |
+| `create_work_collection` | Create Work Collection | No | `collections:write` |
+| `delete_work_collection` | Delete Work Collection | No | `collections:write` |
+| `add_work_collection_members` | Add Work Collection Members | No | `collections:write` |
+| `remove_work_collection_members` | Remove Work Collection Members | No | `collections:write` |
 | `search_users` | Search Users | Yes | `users:read` |
-| `manage_business_settings` | Manage Business Settings | No | By action |
+| `get_business_settings` | Get Business Settings | Yes | `settings:read` |
+| `update_business_settings` | Update Business Settings | No | `settings:manage` |
 | `get_system_health` | Get System Health | Yes | None (`mcp:connect` only) |
 
 ### Detection management
 
 | Tool | Title | Read-only | Permission |
 | --- | --- | --- | --- |
-| `manage_observations` | Manage Observations | No | By action |
+| `create_observation` | Create Observation | No | `observations:write` |
+| `update_observation` | Update Observation | No | `observations:write` |
+| `delete_observation` | Delete Observation | No | `observations:delete` |
 
 ### Collection details
 
@@ -151,37 +167,29 @@ The 16 state-changing tools are `create_dashboard`, `create_responder_job`, `exe
 | --- | --- | --- | --- |
 | `get_work_collection_details` | Get Work Collection Details | Yes | `collections:read` |
 
-### Permissions for the manage tools
+`get_work_collection_details` returns a collection and the ids of its members.
 
-| Tool | `action` | Permission |
-| --- | --- | --- |
-| `manage_business_settings` | `get` | `settings:read` |
-| `manage_business_settings` | `update` | `settings:manage` |
-| `manage_collection_members` | `list` | `collections:read` |
-| `manage_collection_members` | `add` | `collections:write` |
-| `manage_collection_members` | `remove` | `collections:write` |
-| `manage_incident_assignments` | `list` | `work_units:read` |
-| `manage_incident_assignments` | `assign` | `work_units:write` |
-| `manage_incident_assignments` | `unassign` | `work_units:write` |
-| `manage_incident_notes` | `list` | `work_units:read` |
-| `manage_incident_notes` | `create` | `work_units:write` |
-| `manage_observations` | `create` | `observations:write` |
-| `manage_observations` | `update` | `observations:write` |
-| `manage_observations` | `delete` | `observations:delete` |
-| `manage_playbooks` | `list` | `playbooks:read` |
-| `manage_playbooks` | `get` | `playbooks:read` |
-| `manage_playbooks` | `create` | `playbooks:write` |
-| `manage_playbooks` | `delete` | `playbooks:delete` |
-| `manage_tasks` | `list` | `work_units:read` |
-| `manage_tasks` | `create` | `work_units:write` |
-| `manage_tasks` | `update_status` | `work_units:write` |
-| `manage_work_collections` | `list` | `collections:read` |
-| `manage_work_collections` | `get` | `collections:read` |
-| `manage_work_collections` | `create` | `collections:write` |
-| `manage_work_collections` | `delete` | `collections:write` |
+## Replaced in 1.2.1
 
-!!! note "OAuth tokens and the manage tools"
-    Every action of the eight `manage_*` tools, reads included, needs the `mcp:write` scope on an access token.
+In 1.2.0, eight `manage_*` tools carried reads and changes behind an `action` argument. In 1.2.1 they are replaced by single-purpose tools. Each new tool needs the permission its action needed before.
+
+| 1.2.0 tool | Replaced by |
+| --- | --- |
+| `manage_incident_notes` | `list_incident_notes`, `create_incident_note` |
+| `manage_incident_assignments` | `list_incident_assignments`, `assign_incident`, `unassign_incident` |
+| `manage_observations` | `create_observation`, `update_observation`, `delete_observation` |
+| `manage_playbooks` | `list_playbooks`, `get_playbook`, `create_playbook`, `delete_playbook` |
+| `manage_tasks` | `list_tasks`, `create_task`, `update_task_status` |
+| `manage_work_collections` | `list_work_collections`, `get_work_collection_details`, `create_work_collection`, `delete_work_collection` |
+| `manage_collection_members` | `get_work_collection_details`, `add_work_collection_members`, `remove_work_collection_members` |
+| `manage_business_settings` | `get_business_settings`, `update_business_settings` |
+
+- **Old names.** The old names are no longer listed. Until 1.3.0, a call to an old name does nothing and returns a JSON-RPC error that names its replacements, for example "manage_tasks was replaced in WitFoo 1.2.1 by list_tasks, create_task and update_task_status; call one of those". See [MCP Errors](errors.md#errors-inside-a-session).
+- **What to change.** An AI assistant picks up the new names the next time it lists the tools: start a new conversation or reconnect. A script or automation that names an old tool must be updated. A call to a new tool that still sends an `action` argument is refused.
+- **What keeps working.** MCP keys and app connections made on 1.2.0 keep working. The in-app AI assistant is not affected.
+
+!!! note "Apps approved with read-only access"
+    In 1.2.0, every action of the `manage_*` tools, reads included, needed the `mcp:write` scope on an access token. The new read-only tools need only `mcp:read`, so an app connected with read-only access can now list notes, assignments, tasks, playbooks and work collections, and read business settings.
 
 ## Removed tools
 
@@ -202,7 +210,7 @@ These seven tools were listed by earlier releases but always failed. They are re
 - `search_incidents` and `get_incident_details` return results.
 - `search_incidents` returns up to `limit` incidents (default 50, at most 100), newest first. `limit` plus `offset` may not exceed 10,000. Use a result's `next_offset` to continue.
 - A search result carries no node or edge count. The detail's `node_count` and `edge_count` are the numbers of node ids and edge ids the incident carries.
-- To read who is assigned, call `manage_incident_assignments` with the action `list`.
+- To read who is assigned, call `list_incident_assignments`.
 
 ### Optional arguments
 
@@ -243,6 +251,12 @@ Time arguments are RFC 3339 timestamps. The `node_type` filter of `search_nodes`
 - A snapshot that is empty or cannot be read is an error that names the report date, never a report of zeros.
 - Each answer carries the snapshot's `confidence` flag. `low_confidence_inputs_not_ready` means the figures may be understated.
 - `get_executive_summary` takes no inputs. It refuses `start_date` and `end_date`.
+
+In 1.2.1 the descriptions of three report tools changed. The values they return are unchanged.
+
+- `get_compliance_status` describes `overall_score` as the WitFoo Readiness Score (WRS), which is not a compliance percentage.
+- `get_executive_summary` names the WitFoo Readiness Score, returned in `workforce_readiness`.
+- `get_tool_effectiveness` says that nefarious and noise counts are returned only when the snapshot carries them. The current report does not set them.
 
 ### generate_report
 
