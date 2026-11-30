@@ -6,6 +6,8 @@ Version history for WitFoo products.
 
 Patch release that follows 1.2.0, with security and maintenance changes. While a node has a virus scanner, an attachment can be downloaded only after a scan finds it clean; Analytics notification rules now send notifications; the MCP connector's eight `manage_*` tools are replaced by single-purpose tools; and the Conductor syslog exporter sends over TCP and TLS as well as UDP. Read **Action required** below before you upgrade. Upgrade from 1.2.0; ships alongside **WFA 2.5.7**, **Conductor 1.11.0** and **Console 1.10.1**, with Intel 1.0.3, Licensing 1.1.1 and MCP relay 1.1.1. The steps, the changes that need no action, rollback and the known limitations are in [Upgrading to 1.2.1](upgrade-1.2.1.md). [Full release notes.](https://github.com/witfoo/release-notes/blob/main/releases/1.2.1.md)
 
+Video overview: <https://vimeo.com/1251417927/4d1d8d22c6> (about 4 minutes; presented by an AI-generated likeness of Charles Herring, with his consent).
+
 ### Action required
 
 - **Console behind a load balancer** — name the load balancer in `node.json` `trusted_proxies` **before** you upgrade. Until it is named, every node that registers through the load balancer shares one request budget, so nodes can be delayed registering
