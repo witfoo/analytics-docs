@@ -1,6 +1,6 @@
 # WFA Configure Wizard
 
-The `sudo wfa configure` command launches an interactive wizard that configures a WitFoo Appliance for its intended role. This page documents every step of the wizard in WFA 2.5.3, the WFA release that shipped with WitFoo Analytics 1.2.0, including the prompts, options, and role-specific differences. WitFoo Analytics 1.2.1 ships with WFA 2.5.7, whose wizard can differ in detail from the steps below.
+The `sudo wfa configure` command launches an interactive wizard that configures a WitFoo Appliance for its intended role. This page documents every step of the wizard in WFA 2.5.3, the WFA release that shipped with WitFoo Analytics 1.2.0, including the prompts, options, and role-specific differences. WitFoo Analytics 1.2.1 ships with WFA 2.5.8, whose wizard can differ in detail from the steps below.
 
 ## Overview
 

@@ -230,7 +230,7 @@ Cassandra has the longest start period (60-120s) due to JVM warm-up and schema i
 
 Before 1.2.1 the Cassandra container could hang at start: on a host where it hung with one CPU core busy, the database never started and the services that need it did not come up. From 1.2.1 the container no longer uses the component that hung.
 
-From 1.2.1 the Compose bundle for installs without WFA, like WFA 2.5.7, checks Cassandra with one lighter `nodetool` process instead of two, so on a host short of CPU the database is less likely to be marked unhealthy while it is serving. The compose files in `docker/` keep the `cqlsh` check listed above.
+From 1.2.1 the Compose bundle for installs without WFA, like WFA 2.5.7 or later, checks Cassandra with one lighter `nodetool` process instead of two, so on a host short of CPU the database is less likely to be marked unhealthy while it is serving. The compose files in `docker/` keep the `cqlsh` check listed above.
 
 ### Restart Policy
 

@@ -66,9 +66,9 @@ The MCP settings in `node.json` (`mcp_http_enabled`, `mcp_exposure_enabled`, `mc
 
 ## Current Version
 
-**WFA 2.5.7** is the WFA release that ships with WitFoo Analytics 1.2.1. WFA 2.5.5 is the earliest release you can install; the changes and settings below need WFA 2.5.1 or later. WFA 2.5.4 and later also tighten the file permissions of the appliance's keys and configuration. WFA 2.5.0 was published briefly and withdrawn: it reduced the database's memory on many appliances and could stop it under heavy load. 2.5.1 restores it.
+**WFA 2.5.8** is the WFA release that ships with WitFoo Analytics 1.2.1. WFA 2.5.5 is the earliest release you can install; the changes and settings below need WFA 2.5.1 or later. WFA 2.5.4 and later also tighten the file permissions of the appliance's keys and configuration. WFA 2.5.0 was published briefly and withdrawn: it reduced the database's memory on many appliances and could stop it under heavy load. 2.5.1 restores it.
 
-Upgrade the Analytics images to 1.2.1 and install WFA 2.5.7 or later. See [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) for the steps to take before you upgrade. If you are upgrading from 1.1.x, also read [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md).
+Upgrade the Analytics images to 1.2.1 and install WFA 2.5.8 or later. See [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) for the steps to take before you upgrade. If you are upgrading from 1.1.x, also read [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md).
 
 WFA 2.5.1 and later change the appliance in these ways:
 
@@ -106,7 +106,7 @@ WFA 2.5.6 and later read four more `node.json` keys. The wizard does not set the
 
 A re-run of `wfa configure` or `wfa fetch` writes `node.json` without these keys, as it does without `trusted_proxies`. Add them again after each re-run.
 
-WFA 2.5.7 also changes two health reports. The cluster problem report for an unhealthy graph processor says that it may be losing artifacts or not answering. The database health check starts one Cassandra tool process instead of two, with a lighter start-up setting, so on a host short of CPU the database is less likely to be marked unhealthy while it is serving.
+WFA 2.5.7 and later also change two health reports. The cluster problem report for an unhealthy graph processor says that it may be losing artifacts or not answering. The database health check starts one Cassandra tool process instead of two, with a lighter start-up setting, so on a host short of CPU the database is less likely to be marked unhealthy while it is serving.
 
 ## Authentication Configuration
 

@@ -161,7 +161,7 @@ When these are empty, Prometheus skips remote write.
 
 ## WFA node.json keys
 
-On a WFA-managed appliance, set these keys in `node.json`, then run `wfa restart`. They need WFA 2.5.1 or later unless a row says otherwise; install WFA 2.5.7 or later, the release that ships with 1.2.1.
+On a WFA-managed appliance, set these keys in `node.json`, then run `wfa restart`. They need WFA 2.5.1 or later unless a row says otherwise; install WFA 2.5.8 or later, the release that ships with 1.2.1.
 
 | Key | Default | Description |
 | --- | --- | --- |

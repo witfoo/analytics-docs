@@ -14,9 +14,9 @@ The full release notes are on GitHub: [WitFoo Analytics 1.2.1](https://github.co
 | Intel | 1.0.2 | **1.0.3** |
 | Licensing | 1.1.0 | **1.1.1** |
 | MCP relay | 1.0.0 | **1.1.1** |
-| Parsers | 1.1.0 | 1.1.0 |
+| Parsers | 1.1.0 | **1.2.2** |
 | Reporter | 1.1.0 | 1.1.0 |
-| WFA | 2.5.3 | **2.5.7** |
+| WFA | 2.5.3 | **2.5.8** |
 
 ## Before you upgrade
 
@@ -42,7 +42,7 @@ On a WFA appliance nothing changes: Cassandra keeps using the key and certificat
 
 ## WFA appliances
 
-Update the analytics images to **1.2.1** and install **WFA 2.5.7 or later**. WFA 2.5.7 is the WFA release that ships with 1.2.1.
+Update the analytics images to **1.2.1** and install **WFA 2.5.8 or later**. WFA 2.5.8 is the WFA release that ships with 1.2.1.
 
 ## After you upgrade
 
@@ -170,13 +170,13 @@ These [known limitations in 1.2.0](upgrade-1.2.0.md#known-limitations-in-120) ar
 - **Slow Signal Search.** A Signal Search slower than about 17 seconds is now delivered; the Signal Search page still stops waiting after 45 seconds.
 - **Docker Compose `./wf up`** finishes, with a warning, when the graph processor reports artifact loss.
 - **Playbooks and responders you may not read** show only the notice, with no form.
-- **Artifact loss** shows in the page-top banner and, with WFA 2.5.7, in WFA's cluster problem report.
+- **Artifact loss** shows in the page-top banner and, with WFA 2.5.7 or later, in WFA's cluster problem report.
 - **The Auditor's Findings, Overview and Runs tabs** say when a read was refused or failed.
 
 Two are reduced, not removed:
 
 - **Text-search index space.** One unused text-search index on artifacts is removed (see [One unused text-search index is removed](#one-unused-text-search-index-is-removed)).
-- **The Cassandra health check on a host short of CPU.** The database health check starts one Cassandra tool process instead of two, with a lighter start-up setting, so the database is less likely to be marked unhealthy while it is serving (WFA 2.5.7 and the Docker Compose bundle).
+- **The Cassandra health check on a host short of CPU.** The database health check starts one Cassandra tool process instead of two, with a lighter start-up setting, so the database is less likely to be marked unhealthy while it is serving (WFA 2.5.7 or later and the Docker Compose bundle).
 
 ## Known limitations in 1.2.1
 
@@ -197,6 +197,10 @@ Two are reduced, not removed:
 - **Signal Search timeline on high-volume appliances.** On high-volume appliances the Signal Search timeline can show only part of a time window longer than about 8 hours, or none of it (WitFoo's test, on a busy appliance), because its scan stops at a 10-second budget; the results list is not affected.
 - **Vulnerability report on very large organizations.** On an organization with a very large number of assets (about 134,000 in WitFoo's test), the Vulnerability report's list of hosts can fail to load: the request times out, because each page of the list reads every asset. If a read fails for another reason, the list can be incomplete without saying so.
 
+### Dashboards and Product Pricing
+
+- **Dashboard widgets and Product Pricing on very large organizations.** On an organization with a very large number of assets, a dashboard widget that counts or groups nodes or edges, and the Product Pricing list under Settings > Business Metrics, can fail to load: the request stops after 15 seconds, because it reads all of the organization's nodes or edges. A widget that times out shows a Retry button; if it had not loaded before, it can also say "No data available" although the query did not finish. Product Pricing then shows "Failed to load product pricing." If part of the read fails for another reason, the Product Pricing list can be incomplete without saying so: a product in use can be missing, or marked Undetected. A widget that counts or groups more than 50,000 nodes or edges, and does finish, can show a count that is too low, without saying so. Changing a widget's time range or filters does not help, and 1.2.1 has no setting to avoid this.
+
 ### Notifications
 
 - **Three incident events send nothing yet.** Nothing in 1.2.1 emits the "Incident Severity Changed", "Incident Assigned" and "Incident Note Added" events, so a notification rule whose only events are these sends nothing. The rule form does not offer them; rules that already carry them are kept and still accepted.
@@ -207,3 +211,11 @@ Two are reduced, not removed:
 
 - **An upload interrupted while it is being completed.** If the connection drops at the moment an upload is being completed, the upload can stay unfinished for up to 24 hours; upload the file again.
 - **Virus scanner outages.** If the virus scanner stops and incident-engine restarts while it is stopped, the node can be treated as having no virus scanner: attachments, including ones waiting for a scan, are then served marked "not scanned" until the scanner is back. The Health page warns while scanning is off. Keep the virus scanner running.
+
+### Ports and the edge
+
+- **Connections refused behind Cloudflare or another proxy.** On an appliance managed by WFA, the web port of the Analytics interface accepts at most 256 to 512 connections at a time, depending on the node's memory, and closes each new connection beyond that at once. A CDN or proxy in front of the appliance that opens many connections can reach that limit; behind Cloudflare each refused connection shows as error 525, and in WitFoo's test about every second request failed. WFA 2.5.8 has no node.json setting to raise the limit. The limit was the same in 1.2.0.
+
+### AI Setup
+
+- **AI Setup: adding an AI provider.** In the Add AI Provider form, after you change the Provider, the Model ID, Max Tokens and Temperature can show the defaults of the provider you had selected before, and Create saves the values shown. Check those three fields before you select Create. Editing a provider you already added is not affected.

@@ -4,7 +4,7 @@ Version history for WitFoo products.
 
 ## v1.2.1 (December 2026)
 
-Patch release that follows 1.2.0, with security and maintenance changes. While a node has a virus scanner, an attachment can be downloaded only after a scan finds it clean; Analytics notification rules now send notifications; the MCP connector's eight `manage_*` tools are replaced by single-purpose tools; and the Conductor syslog exporter sends over TCP and TLS as well as UDP. Read **Action required** below before you upgrade. Upgrade from 1.2.0; ships alongside **WFA 2.5.7**, **Conductor 1.11.0** and **Console 1.10.1**, with Intel 1.0.3, Licensing 1.1.1 and MCP relay 1.1.1. The steps, the changes that need no action, rollback and the known limitations are in [Upgrading to 1.2.1](upgrade-1.2.1.md). [Full release notes.](https://github.com/witfoo/release-notes/blob/main/releases/1.2.1.md)
+Patch release that follows 1.2.0, with security and maintenance changes. While a node has a virus scanner, an attachment can be downloaded only after a scan finds it clean; Analytics notification rules now send notifications; the MCP connector's eight `manage_*` tools are replaced by single-purpose tools; and the Conductor syslog exporter sends over TCP and TLS as well as UDP. Read **Action required** below before you upgrade. Upgrade from 1.2.0; ships alongside **WFA 2.5.8**, **Conductor 1.11.0** and **Console 1.10.1**, with Intel 1.0.3, Licensing 1.1.1, MCP relay 1.1.1 and Parsers 1.2.2. The steps, the changes that need no action, rollback and the known limitations are in [Upgrading to 1.2.1](upgrade-1.2.1.md). [Full release notes.](https://github.com/witfoo/release-notes/blob/main/releases/1.2.1.md)
 
 Video overview: <https://vimeo.com/1251417927/4d1d8d22c6> (about 4 minutes; presented by an AI-generated likeness of Charles Herring, with his consent).
 
@@ -59,7 +59,7 @@ Video overview: <https://vimeo.com/1251417927/4d1d8d22c6> (about 4 minutes; pres
 - **Syslog export over TCP and TLS** (Conductor 1.11.0) — the syslog exporter sends over TCP and TLS (RFC 5425) as well as UDP. Its label changes from **UDP Syslog** to **Syslog (UDP, TCP, TLS)**; existing UDP connectors keep working
 - **UDP syslog to a host name** — a UDP syslog exporter whose server is a host name now sends to that host
 - **Slack notifications as plain text** (Conductor 1.11.0) — agent alerts and the Slack channel test; text longer than Slack allows is shortened
-- **Recent Config Changes shows each push's outcome** (Console 1.10.1) — Applied; Applied, with a warning; Failed; or Not resent (sent before upgrade)
+- **Recent Config Changes lists settled pushes** (Console 1.10.1) — shows whether each node acknowledged its recent pushes: Applied; Applied, with a warning; Failed; or Not resent (sent before upgrade)
 - **Node settings after a helper restart** — a change pushed while the appliance's configuration helper was restarting is delivered when it reconnects
 - **Container Status** — shows "Running (unhealthy)" on nodes whose WFA sends the container list
 - **NetFlow and IPFIX in the Conductor compose files** — UDP 2055 is published on the signal server; the listener is still turned on in the Conductor UI
@@ -113,7 +113,7 @@ Video overview: <https://vimeo.com/1251417927/4d1d8d22c6> (about 4 minutes; pres
 - **Languages** — more of the UI follows your language, including the Response tab's task panel and the Assign to AI dialog
 - **Branding is checked more strictly** — an SVG logo, saved font family or custom CSS that no longer passes must be uploaded or corrected again
 - **The header keeps the user menu on screen** at desktop widths, and a custom logo is capped at 100 px wide
-- **Slow dashboard reads say so** — a widget whose data did not arrive in time shows an error instead of an empty widget
+- **Slow dashboard reads say so** — a widget whose data did not arrive in time shows a Retry button; if it has not loaded before, its body still reads "No data available"
 
 ### Also fixed
 

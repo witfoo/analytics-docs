@@ -98,7 +98,7 @@ Each remote management action creates a job that can be tracked in real-time:
 
 ## Node Settings and Recent Config Changes
 
-A node's **Settings** tab has two forms, **Node Configuration** and **Operational Settings**, and a **Recent Config Changes** table that shows what happened to each configuration push sent to the node.
+A node's **Settings** tab has two forms, **Node Configuration** and **Operational Settings**, and a **Recent Config Changes** table that shows whether the node acknowledged its recent configuration pushes.
 
 ### Recent Config Changes
 

@@ -1,6 +1,6 @@
 # WFA CLI Reference
 
-The `wfa` command-line tool manages WitFoo Appliances. All commands require `sudo`. This page describes WFA 2.5.7, the release that ships with WitFoo Analytics 1.2.1. The commands are those of WFA 2.5.3, the release that shipped with WitFoo Analytics 1.2.0, with two additions: `wfa mcp-relay sign-in` (WFA 2.5.5 and later) and `wfa images --pull` (WFA 2.5.7 and later).
+The `wfa` command-line tool manages WitFoo Appliances. All commands require `sudo`. This page describes WFA 2.5.7. WitFoo Analytics 1.2.1 ships with WFA 2.5.8, whose commands can differ in detail from this page. The commands of WFA 2.5.7 are those of WFA 2.5.3, the release that shipped with WitFoo Analytics 1.2.0, with two additions: `wfa mcp-relay sign-in` (WFA 2.5.5 and later) and `wfa images --pull` (WFA 2.5.7 and later).
 
 !!! warning "Never run `wfad --version`"
     `wfad` is the WFA daemon, not a command-line tool. Running `wfad --version` starts a second daemon. To read the installed version, run `sudo wfa version`, `rpm -q wfa` or `dpkg -s wfa`.
@@ -111,7 +111,7 @@ hit it.*
 !!! info "Fixed in WFA 2.5.1 and later"
     - `wfa user-reset` works on appliances whose Analytics database was created by Analytics 1.1.x. It no longer fails with `Undefined column name sessions_valid_after`.
     - It stops at once on a rejected database credential or an address it cannot resolve.
-    - It always writes a password hash the 1.2.0 api can check. If an administrator could not sign in after `wfa user-reset` was run on a FIPS host under WFA 2.4.14 to 2.4.16, run `wfa user-reset` again once the appliance runs WFA 2.5.1 or later (install WFA 2.5.7 or later) and the 1.2.0 or later images.
+    - It always writes a password hash the 1.2.0 api can check. If an administrator could not sign in after `wfa user-reset` was run on a FIPS host under WFA 2.4.14 to 2.4.16, run `wfa user-reset` again once the appliance runs WFA 2.5.1 or later (install WFA 2.5.8 or later) and the 1.2.0 or later images.
 
 ## `wfa staff-jobs`
 
@@ -349,7 +349,7 @@ sudo wfa reboot
 
 ## `wfa version`
 
-Displays the installed WFA version, for example `WFA 2.5.7`.
+Displays the installed WFA version, for example `WFA 2.5.8`.
 
 ```bash
 sudo wfa version

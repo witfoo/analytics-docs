@@ -91,7 +91,7 @@ endpoint tools, identity providers, cloud accounts, email security and the rest.
   [Integration Guides](../../conductor/integrations/index.md).
 - The [Integration Catalog](../../reference/integration-catalog.md) lists every parser, pull connector,
   exporter and processor in the current release.
-- **NetFlow and IPFIX** go to UDP port 2055 (published by WFA 2.5.0 and later; install WFA 2.5.7 or later, the release that ships with 1.2.1; the collector needs analytics 1.2.0 or later). The collector is **off
+- **NetFlow and IPFIX** go to UDP port 2055 (published by WFA 2.5.0 and later; install WFA 2.5.8 or later, the release that ships with 1.2.1; the collector needs analytics 1.2.0 or later). The collector is **off
   until you switch it on**: in the Conductor UI, **Admin → Settings → Log Servers**, turn on
   **UDP/2055 (NetFlow / IPFIX)** (see [Log Servers](../../conductor/ui/log-servers.md)).
 - Check that data is flowing: **Signals → Search** shows recent artifacts, and the Conductor UI
@@ -124,7 +124,7 @@ An administrator does this once per appliance, at the appliance's shell. See als
 [AI-Connector Relay](relay.md).
 
 !!! info "Requires analytics 1.2.1 or later"
-    The relay itself needs WFA 2.5.1 or later (install WFA 2.5.7 or later, the release that ships with 1.2.1) and analytics 1.2.0 or later. The single address
+    The relay itself needs WFA 2.5.1 or later (install WFA 2.5.8 or later, the release that ships with 1.2.1) and analytics 1.2.0 or later. The single address
     (`https://mcp-relay.witfoo.com/mcp`) needs **WFA 2.5.5** and **analytics 1.2.1**.
 
 1. **Turn on the MCP HTTP transport.** In `/witfoo/configs/node.json`, set:
@@ -410,7 +410,7 @@ the other routes.
 
 ### The per-appliance relay address
 
-Every appliance with the relay on (WFA 2.5.1 or later, install WFA 2.5.7 or later, and analytics 1.2.0 or later) also has its own relay
+Every appliance with the relay on (WFA 2.5.1 or later, install WFA 2.5.8 or later, and analytics 1.2.0 or later) also has its own relay
 address, `https://mcp-relay.witfoo.com/h/<appliance code>/mcp`. Apps can sign in there when the
 appliance is set to its own relay address, and it is the address for clients that send a **personal MCP
 key** (created under **Profile → Security → MCP connections**). A connector shared by a whole team takes

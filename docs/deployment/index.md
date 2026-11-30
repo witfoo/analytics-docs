@@ -19,7 +19,7 @@ Release 1.2.1 has steps to take before you upgrade:
 
 - **A Console behind a load balancer** must name the load balancer in `trusted_proxies` in `node.json`, then run `sudo wfa restart`. Until it does, nodes that register through the load balancer can be delayed. See [WFA Deployment](wfa.md#current-version).
 - **A Cassandra cluster run outside WFA** needs, on every node, a key and certificate signed by one certificate authority, mounted with that CA bundle. Without them the nodes cannot connect to each other. See [Cassandra TLS](tls.md#cassandra-tls).
-- **WFA-managed appliances** update the Analytics images to 1.2.1 and install WFA 2.5.7 or later. WFA 2.5.7 is the WFA release that ships with 1.2.1.
+- **WFA-managed appliances** update the Analytics images to 1.2.1 and install WFA 2.5.8 or later. WFA 2.5.8 is the WFA release that ships with 1.2.1.
 
 See [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) for every step and the known limitations. If you are upgrading from 1.1.x, also read [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md), which covers the steps that release added, such as setting `AUTH_CONFIG_ENCRYPTION_KEY` on Docker Compose stacks.
 

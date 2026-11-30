@@ -46,7 +46,7 @@ Claude Desktop, Cursor and Claude Code use Streamable HTTP, so most clients need
 
 ### WFA appliance
 
-1. Add the field to `/witfoo/configs/node.json` (WFA 2.5.1 or later; install WFA 2.5.7 or later, the release that ships with 1.2.1):
+1. Add the field to `/witfoo/configs/node.json` (WFA 2.5.1 or later; install WFA 2.5.8 or later, the release that ships with 1.2.1):
 
     ```json
     {
