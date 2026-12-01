@@ -47,6 +47,13 @@ query parameters (`?tab=overview|findings|runs|connectors`, plus `?framework=` a
 - **Runs** — audit run history per connector with pass/fail/error counts.
 - **Connectors** — connector configuration (see [Connector setup](#connector-setup)).
 
+With one framework selected, the **Overview** totals (checks, pass, fail and error
+counts, and the overall percentage) count only that framework's findings. With
+**All frameworks** selected, the totals count every finding.
+
+When a read is refused (for example, your role lacks `auditor:read`) or fails, the
+**Findings**, **Overview** and **Runs** tabs say so instead of showing an empty list.
+
 The **finding detail** shows the severity and status, the evidence collected, the
 framework mappings, and the related MITRE ATT&CK technique ids.
 

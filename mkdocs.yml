@@ -332,6 +332,8 @@ nav:
           - conductor/syslog/index.md
           - Nozomi Networks: conductor/syslog/nozomi-networks.md
           - Dragos: conductor/syslog/dragos.md
+      - Exporter Guides:
+          - Google SecOps (Chronicle): conductor/exporters/google-secops.md
       - Configuration: conductor/configuration.md
       - Deployment: conductor/deployment.md
       - WFA Integration: conductor/wfa-integration.md
@@ -369,6 +371,7 @@ nav:
       - Cassandra Schema: reference/cassandra-schema.md
       - Software License Agreement (U.S.A.): reference/eula-usa.md
       - Software License Agreement (New Zealand): reference/eula-nz.md
+      - Upgrading to 1.2.1: reference/upgrade-1.2.1.md
       - Upgrading to 1.2.0: reference/upgrade-1.2.0.md
       - Privacy Policy: privacy.md
       - Changelog: reference/changelog.md

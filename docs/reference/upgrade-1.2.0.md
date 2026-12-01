@@ -208,6 +208,9 @@ These change on upgrade without any action on your part:
 | On its first start, the analytics Cassandra container stops with a FATAL log line when its seed data does not apply completely | everyone |
 | When the licence check fails, the system status reads "the licence check failed; the incident-engine log has the detail" | everyone |
 
+!!! note "Correction: rule-driven notifications"
+    The `NOTIFICATION_ENCRYPTION_KEY` row above says that rule-driven notifications start delivering in 1.2.0. They do not: no rule-driven notification was sent until 1.2.1. See [Upgrading to 1.2.1](upgrade-1.2.1.md#after-you-upgrade).
+
 ### Artifact receiver capacity
 
 - **Body profiles.** The receiver has two body profiles: the default (body 64 MiB, in-flight budget 256 MiB) and the small profile (body 32 MiB, budget 128 MiB, 1,024 stream connections). `WF_INGEST_PROFILE` chooses it; when that is unset, a memory budget (`WF_MEMORY_BUDGET_MB`) below 768 MiB runs the small profile. An appliance with less than about 18.5 GiB of host memory runs it.

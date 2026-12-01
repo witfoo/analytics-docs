@@ -8,13 +8,20 @@ Select a framework from the dropdown. The primary framework is selected by defau
 
 ## Compliance Score
 
-Overall score displayed as a gauge chart:
+The report opens with a row of headline figures:
 
-| Score Range | Color | Status |
-| --- | --- | --- |
-| > 75% | Green | Compliant |
-| > 0% | Yellow | Partial |
-| 0% | Red | Unmet |
+| Figure | Description |
+| --- | --- |
+| **WitFoo Readiness** | The WitFoo Readiness Score (WRS), shown on a meter with bands at 50% and 80%. WRS = (% Disrupted + 2 × CSC Compliance % + % Closed) / 4. |
+| **Selected framework** | The selected framework's automated compliance score against its 80% target |
+| **WRS change** | The change in the WitFoo Readiness Score, in points, since the earliest measured snapshot in the date range |
+| **Controls met** | Controls scoring above 75% coverage, against the framework's required control count |
+
+Below them, **Compliance by control family** shows each control family by status band, and **Compliance trend by framework** shows each framework's score over the date range. The 1.2.1 redesign changes the layout only; the figures are calculated as before.
+
+### Frameworks With Nothing to Measure
+
+A framework none of whose controls can be scored automatically from your data shows **N/A**, not a failing 0%. **Selected framework** and **Controls met** then show a dash, with a note explaining why. A framework that is measured at 0% still shows 0%.
 
 ### Focus-Based Scoring
 
@@ -61,3 +68,16 @@ Shows compliance score change across date range snapshots.
 ## CSV Export
 
 Exports per-control table with current filters. An N/A control reads `N/A` in the CSV. Filename: `{framework}_Compliance_{date}.csv`, with spaces in the framework name replaced by `_`.
+
+The columns are, in order: **Control ID**, **Family**, **Control Name**, **Focus**, **Detection**, **Status**, **Compliant Nodes** and **Total Nodes**.
+
+!!! warning "Action required: Family column added in 1.2.1"
+    From 1.2.1 the CSV has a **Family** column at position 2, so every later column moves one place to the right. Update any script that reads the CSV by column position.
+
+## AI Analysis
+
+**AI Analysis** summarizes the report with your configured AI provider. It describes the headline figure as the **WitFoo Readiness Score**, with its formula, and it is given each framework's score and control counts as the page shows them.
+
+A summary generated before 1.2.1 keeps its earlier wording until you click **Refresh** on AI Analysis.
+
+A report's AI Analysis summary is reused from the cache whatever your browser's time zone, so a browser whose date differs from UTC's no longer causes a new summary to be generated.

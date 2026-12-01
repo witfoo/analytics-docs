@@ -57,6 +57,7 @@ reverse-proxy:
 - An edge without TLS, or in LB mode (`LB_MODE=true`), still trusts the private ranges for one more release, with a startup WARN. Set the list to end the WARN and trust only your load balancer.
 - A load balancer that sends only `X-Real-IP` is keyed on its own address.
 - Behind a load balancer, set the list before you enable the MCP exposure listener. Otherwise every client behind it shares one failed-authentication count on `/mcp`.
+- Behind Cloudflare, 1.2.1 adds `WF_TRUSTED_CDN` and `WF_TRUSTED_CDN_ORIGIN_AUTH` on the reverse proxy. They are off by default and not supported for production use in 1.2.1. See [TLS Configuration](tls.md#behind-cloudflare-off-by-default).
 
 ## Security Variables
 
@@ -76,6 +77,19 @@ reverse-proxy:
 | `VITE_UI_MODULES` | `all` | UI module visibility: `all`, `search_only`, `search_observer` |
 | `WF_MCP_HTTP_ENABLED` | `false` | Serves the HTTP MCP transport at `/mcp`. See [MCP Configuration](../ai/mcp/configuration.md) |
 | `GRAFANA_REMOTE_WRITE_URL` | (empty) | Enable Prometheus remote write to Grafana Cloud |
+
+## Graph Processor
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `GRAPH_NODE_PORTS_TRIM` | `enabled` | `off` postpones the one-time service-port trim that 1.2.1 runs at its first start. Remove the setting later and the trim resumes where it stopped. The compose files read it from `.env` |
+| `GRAPH_NODE_TOUCH_SECONDS` | `60` | How long, in seconds, the graph processor reuses one resolution of an artifact's client, server and user nodes, so a node's "last observed" time can be up to this old. `0` turns the cache off. The compose files do not pass it: add it to the `graph-processor` service's `environment` |
+
+## Notification Links
+
+From 1.2.1 a notification links only to this appliance's Analytics UI, at the address set in `MCP_OAUTH_UI_URL`. Where that address is not set or not valid, the notification carries no link, and a webhook body has no `url` key. `ANALYTICS_BASE_URL` and `PUBLIC_BASE_URL` are no longer read.
+
+See [Environment Variables](../reference/environment-variables.md) for the full list.
 
 ## Cassandra Tuning
 

@@ -40,6 +40,12 @@ Each report section supports CSV export. Click the **Download** button to export
 | Export reports | `reports:write` |
 | Configure settings | `reports:manage` |
 
+## Menus and Scheduled Delivery
+
+- The Reporter side menu shows only the reports your role can open. The **Auditor** item is shown only to users who can read the Auditor.
+- After a restart, the first scheduled delivery carries the Audit and Threat Model reports along with the rest of its report set.
+- Reports that name the detecting product count only the detections their work units name.
+
 ## Business Settings Dependency
 
 Reporter calculations depend on settings in **Admin** > **Settings** > **Business Metrics**. See [Business Metrics](../../admin-guide/settings/business-metrics.md).

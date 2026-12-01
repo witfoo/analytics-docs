@@ -27,3 +27,8 @@ The **Product Incident Overlap** diagram draws the incident counts, exclusive co
 | **Cost per Incident** | Product cost / incidents |
 
 Help tooltips explain calculations. Chart toolbars disabled for clean presentation.
+
+!!! note "Changes in 1.2.1"
+    - The Tool Effectiveness report is redesigned. The change is visual only: the figures are calculated as before.
+    - In the tool table, the **Nefarious** and **Noise** columns show a dash where the report has no count, rather than a 0 that would read as measured.
+    - **AI Analysis** on this report no longer tells the AI model that every tool had zero nefarious and zero noise incidents when those counts were not measured.

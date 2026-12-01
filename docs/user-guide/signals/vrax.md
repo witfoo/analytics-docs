@@ -47,6 +47,8 @@ There is no separate permission and no licence feature for Vrax. The import is a
 
 When a login is already saved, leaving both credential fields empty keeps it, and entering both replaces it. The login is stored encrypted and is never shown again.
 
+The card's header says what is stored: **Login saved** with the time, or **Not configured**. A line under it says whether the import is on: **Import: On**, **Import: Off (credentials saved)** or **Import: Off (not configured)**. These are separate from the [status](#status) of the last run, so a saved login reads as saved even before the first run.
+
 ## Setting Up the MISP Feed
 
 1. On Vrax's Subscriptions page, create a feed credential for this appliance. The same page lets you rotate and deactivate credentials.
@@ -56,6 +58,8 @@ When a login is already saved, leaving both credential fields empty keeps it, an
 5. Click **Test connection** to request the feed's list of events once, or **Run now** to start a read.
 
 The Auth ID may not contain a colon. Neither value may start or end with a space.
+
+The feed card's header shows **Feed credential saved** with the time, or **Not configured**, and the same import line as the report card.
 
 A feed with many events takes more than one run to read in full: one run reads at most 200 new or changed events. **Run now** continues it sooner.
 

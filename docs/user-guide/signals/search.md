@@ -71,6 +71,22 @@ A filter the search cannot apply as typed is refused with the notice "The search
 
 A refusal for permission reads "You do not have permission to run this search." Neither offers Retry.
 
+### Address Bar and Reloads
+
+Signal Search keeps the query you ran and the results page in the address bar:
+
+- A reload with a query in the address bar opens the same query and page over the time range your browser stored. The page size goes back to 20 and the alarms-only toggle to off.
+- The time range is stored in your browser when you apply a time range, show or hide a panel from the toolbar, hide the filters, close the timeline or the graph, or change the timeline's group-by. Closing the map with its own close button does not store it. A range set by loading a saved search or opening a share link is not kept until you do one of those.
+- With no query or filter in the address bar, a reload opens over the time range in effect the last time your search had filter chips (rounded up to whole hours if it was in minutes), if it has had any. That may not be the range you applied last.
+- A link copied from the address bar carries the query and the page but not the time range or the page size. It opens in the recipient's own stored time range (24 hours if none) at 20 rows per page.
+
+### What Re-Runs a Search
+
+- Paging, **Refresh**, **Retry** and the alarms-only toggle re-run the search you ran, not text you typed and did not submit. So do the export file name and **Create Search Job**.
+- Emptying the search box and pressing Enter clears the search, free text included.
+- Loading a saved search or clicking a country runs that search from page 1 and drops free text you had searched. In that search, an `ip:`, `port:` or `hostname:` term becomes a match on both the client and the server.
+- Applying a time range runs one search.
+
 ## Time Range Selection
 
 Click the time range picker to choose from preset windows or define a custom range.
@@ -98,6 +114,8 @@ When a search did not read the whole range, the page says so:
 
 Results by offset stop at the first 10,000. To reach older events, narrow the time range or add a filter.
 
+A search that takes longer than about 17 seconds on the server is still delivered. The page stops waiting after 45 seconds.
+
 ## Working with Results
 
 ### Column Configuration
@@ -112,6 +130,20 @@ Click anywhere in a row to open the Signal Details window. The detail view shows
 2. **Raw Data** -- The original log entry or event payload in JSON format
 3. **Graph View** -- A mini graph showing the artifact's relationships with nodes (IPs, domains, hosts)
 4. **Enrichment** -- GeoIP data, threat intelligence matches, and other enriched context
+
+Press Escape to close the Signal Details window, also while its field search has focus.
+
+### Severity Badges
+
+Severity badges use the app's severity colours with black text: critical is red, high is orange, medium is yellow and low is blue.
+
+### Facets
+
+- **Unknown severity.** The severity facet shows an **Unknown** bucket for artifacts with no severity. Clicking it adds a filter for those artifacts. The filter chip and the timeline legend show that bucket as `0`.
+- **Redelivered artifacts.** Facet totals do not count an artifact twice when the message broker delivered it twice, for example after a database outage or on a slow node.
+
+!!! note "Alarms and ATT&CK tactic rules"
+    A signal whose only lead-rule matches are the ATT&CK tactic rules (Initial Access through Resource Development, rules 100-113) is not counted as an alarm. Signal Search results, the alarm bell, the **Is Alarm** facet, the AI assistant's artifact search and the MCP artifact search all treat those matches as context. The matches are still stored on the signal and still appear in the lead rule facet. Signals stored before 1.2.1 keep their stored flag, and the dashboard Top Hosts alarm count still counts those rules.
 
 ### Grouping the Timeline
 
@@ -139,7 +171,7 @@ To load a saved search, click the **Folder** icon and select from your list of s
 
 ### Sharing Searches
 
-Saved searches can generate a share link. Recipients who have access to the same organization can open the link to load the exact same search criteria in their browser.
+Saved searches can generate a share link. Recipients who have access to the same organization can open the link to load the saved search. The link opens at page 1 over the time range saved with that search, if it has one, or else the recipient's own. The saved search's filters are not applied.
 
 ## Exporting Results
 
@@ -165,6 +197,6 @@ The new work unit holds up to 50 artifacts from the current search results.
 
 ## Known Limitations
 
-- On WFA appliances and the Compose bundle, a search that takes longer than about 17 seconds fails with an error. A long time range with few or no matches can take that long. Narrow the time range or add a filter.
-- In the Signal Details window, Escape does not close the window while its field search has focus. Use the close button.
+- The page stops waiting for a search after 45 seconds. A long time range with few or no matches can take that long. Narrow the time range or add a filter.
+- On high-volume appliances the timeline can show only part of a time window longer than about 8 hours, or none of it, because its read stops at a 10-second budget. The results list is not affected.
 - A search with a filter applied row by row reads a bounded number of the newest events in the range. If that is spent before the page is full, the search stops and says so, so a rare match in a long time range can be missing.

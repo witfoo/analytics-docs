@@ -96,6 +96,37 @@ Each remote management action creates a job that can be tracked in real-time:
 | **Failed** | Action encountered an error; check logs for details |
 | **Timeout** | Action did not complete within expected time window |
 
+## Node Settings and Recent Config Changes
+
+A node's **Settings** tab has two forms, **Node Configuration** and **Operational Settings**, and a **Recent Config Changes** table that shows whether the node acknowledged its recent configuration pushes.
+
+### Recent Config Changes
+
+The table lists the node's pushes that are still pending or sent, and its ten most recently settled pushes. A settled push shows one of these outcomes:
+
+| Status | Meaning |
+| --- | --- |
+| **Applied** | The node applied the push |
+| **Applied, with a warning** | The node wrote the configuration but reported a problem, for example that its automatic-update setting could not be applied to the host. The warning's text is shown in amber beside the status |
+| **Failed** | The node could not apply the push |
+| **Not resent (sent before upgrade)** | The push was sent before the Console was upgraded and never acknowledged, so it was expired at the upgrade instead of being sent again |
+
+While a listed push is pending or sent, the table refreshes every 5 seconds, for up to 2 minutes after the page opens or after the last push.
+
+Delivery rules:
+
+- **Pushes made while the node's configuration helper restarts** are delivered when the helper reconnects. If a newer change of the same kind was pushed in the meantime, only one change of that kind is resent at each reconnection, normally the newer one. A resent push does not overwrite a setting that a newer push, already confirmed by the node, carries, but it can overwrite a change made on the node itself since that push (in `node.json` or with `wfa configure`).
+- **Pushes left sent with no acknowledgement at the upgrade** are marked expired by a one-time migration and are not resent. They show as **Not resent (sent before upgrade)**. Pending, applied and failed pushes are not changed by the migration.
+- **A push whose configuration was written but whose automatic-update setting could not be applied** is recorded as applied, with the reason kept, so a newer push is not undone when the node reconnects. It shows as **Applied, with a warning**.
+
+The config status endpoint, `GET /api/v1/nodes/:uuid/config/status`, also returns the node's ten most recently settled pushes (applied, failed or not resent), not only pending and sent ones. Update anything that reads that endpoint and expects only unsettled pushes.
+
+!!! warning "Known limitations of the node settings forms"
+    - **Node Configuration** does not load the node's current settings. Each time the Settings tab is opened, its fields show the same fixed starting values, and **Apply Node Config** sends all fourteen of them, so applying a change to one field also writes every other field to the node with the value shown on the form. The Branch list offers only Stable and Beta, and the Profile list only Production and Development. A change applied from the form is written to the node's `/witfoo/configs/node.json`; apart from Auto Update, it does not take effect before the node's WFA service restarts.
+    - **Operational Settings**: **Apply Operational Settings** changes nothing on the node. The node acknowledges the push without applying it, so Recent Config Changes can show it as **Applied**.
+
+    To change a single node setting, edit it in `/witfoo/configs/node.json` on the node as root and run `wfa restart`. This stops and recreates every container on the node. If the edited file is not valid JSON, the WFA service does not start, so check the file before restarting.
+
 ## Best Practices
 
 - **Maintenance Windows:** Schedule node operations during low-traffic periods

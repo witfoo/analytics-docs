@@ -73,6 +73,14 @@ behavior across AWS accounts and workloads.
     discover the GuardDuty detector in the configured region using the
     `ListDetectors` API.
 
+### Endpoint
+
+The connector always uses the standard regional GuardDuty address for the
+**Region** you set: `https://guardduty.<region>.amazonaws.com`, or
+`amazonaws.com.cn` for a China Region. From 1.2.1 a `host` value saved through
+this form is ignored, so a FIPS endpoint or a VPC endpoint named by its own
+address is no longer reachable through this connector.
+
 ## Step 3: Validate Data Flow
 
 After saving, verify the integration is working:

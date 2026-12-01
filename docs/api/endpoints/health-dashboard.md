@@ -14,3 +14,34 @@ Container metrics and system health monitoring.
 | PUT | `/v1/health/alerts/:id` | `health:manage` | Update alert rule |
 | DELETE | `/v1/health/alerts/:id` | `health:manage` | Delete alert rule |
 | GET | `/v1/metrics` | `metrics:read` | Prometheus metrics |
+| GET | `/v1/system/status` | Authenticated | System status, including `artifact_loss` (see below) |
+
+## GET /v1/system/status
+
+Returns the appliance's system status in the `data` object of the response. This section describes only the `artifact_loss` object.
+
+### `artifact_loss`
+
+`artifact_loss` reports whether the graph processor has seen artifacts discarded before they were stored. The key is present only for a user of the appliance's own organization whose role has `health:read`. Tenant users on a multi-tenant appliance, roles without `health:read` and unauthenticated requests receive no `artifact_loss` key.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `state` | string | `active` (a loss was last seen less than an hour ago), `inactive` (no loss within the hour) or `unknown` (the graph processor's reading could not be read) |
+| `undelivered` | integer | The gap now: artifacts the stream deleted before the graph processor stored them, at its last reading |
+| `discarded_total` | integer | The graph processor's estimate of artifacts discarded since its first reading |
+| `last_at` | timestamp or null | When a loss was last seen; `null` when none was seen or the state is `unknown` |
+| `checked_at` | timestamp | When the appliance last tried to read the graph processor |
+
+`undelivered` and `discarded_total` are separate readings that can count the same artifacts, so do not add them. Lost artifacts are not recovered. When `state` is `unknown`, both counts are `0` and `last_at` is `null`.
+
+```json
+{
+  "artifact_loss": {
+    "state": "active",
+    "undelivered": 65691,
+    "discarded_total": 57,
+    "last_at": "2026-11-13T01:29:30Z",
+    "checked_at": "2026-11-13T01:30:00Z"
+  }
+}
+```

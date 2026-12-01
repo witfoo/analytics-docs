@@ -94,11 +94,18 @@ create an access key for it. Replace the placeholders with your own values:
     | **Region** | `us-east-1` | AWS region of the queue and bucket |
     | **Access Key ID** | *(access key ID)* | IAM access key |
     | **Secret Access Key** | *(secret)* | IAM secret, never logged |
-    | **SQS Queue URL** | `https://sqs.<region>.amazonaws.com/<account-id>/<queue-name>` | The queue that receives the S3 event notifications |
+    | **SQS Queue URL** | `https://sqs.<region>.amazonaws.com/<account-id>/<queue-name>` | The queue that receives the S3 event notifications. Its domain must be the Region's (`amazonaws.com.cn` for a China Region) |
     | **Log Format (optional)** | *(blank)* | Used only for objects delivered without a header line. Each object's own header line always wins |
 
 5. Toggle **Enabled** to on
 6. Click **Save**
+
+!!! note "SQS Queue URL must match the Region"
+    The queue URL's domain must be the AWS domain of the **Region** you set:
+    `amazonaws.com`, or `amazonaws.com.cn` for a China Region (from 1.2.1).
+    A queue URL whose domain is not its Region's is refused. The connector
+    reads S3 objects and calls SQS only at AWS's own endpoints for that
+    Region; a `host` key in a saved setting is ignored.
 
 ## Step 3: Validate Data Flow
 
@@ -131,6 +138,15 @@ flow logs across a second connector instance with its own queue.
 - Check that the policy grants the three SQS actions on the queue and
   `s3:GetObject` on the bucket
 - Check that the **Region** matches the queue
+
+### Queue URL Refused
+
+- The connector's error reads `url host must be an AWS endpoint`, with the domain the
+  connector expects. The queue URL's domain is not the AWS domain of the
+  configured **Region**
+- For a China Region (`cn-`), use the `amazonaws.com.cn` queue URL; for any
+  other Region, use `amazonaws.com`
+- Check that the **Region** field matches the Region in the queue URL
 
 ### Bucket Name Contains a Dot
 

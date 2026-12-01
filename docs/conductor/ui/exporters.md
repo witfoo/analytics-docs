@@ -19,7 +19,7 @@ The Exporter Configuration page manages the destinations where processed artifac
 | **Azure Blob Storage** | Writes compressed NDJSON blobs to Azure Blob Storage |
 | **Google Cloud Storage** | Writes compressed NDJSON objects to Google Cloud Storage |
 | **SCP Transfer** | Writes files up to a size limit and transfers them over SSH |
-| **UDP Syslog** | Sends to a syslog server over UDP |
+| **Syslog (UDP, TCP, TLS)** | Sends to a syslog server over UDP, TCP or TLS (RFC 5425) |
 | **Local Filesystem** | Writes files up to a size limit to another directory or mount on the same machine |
 
 The [Integration Catalog](../../reference/integration-catalog.md) lists every exporter in this release.
@@ -54,6 +54,8 @@ The OCSF mapping is applied when the artifact is exported. It does not change th
 
 ## Configuration Details
 
+All configuration changes are saved to the NATS KV `EXPORTERS` bucket and propagate to the Artifact Exporter service within seconds. The USM Anywhere, Azure Blob Storage and Google Cloud Storage settings save numbers and switches in the form their exporters read.
+
 ### OpenSearch Auth Modes
 
 | Mode | Fields Required |
@@ -71,11 +73,48 @@ The OCSF mapping is applied when the artifact is exported. It does not change th
 | Credentials | SSH key or password |
 | Row Limits | Maximum rows per exported file |
 
-### UDP Syslog
+### Syslog (UDP, TCP, TLS)
 
-The syslog exporter sends over UDP only in 1.2.0. TCP and TLS syslog export are not available in this release.
+The syslog exporter sends each artifact to a syslog receiver over UDP, TCP or TLS (RFC 5425). Up to 1.2.0 it was labelled **UDP Syslog** and sent over UDP only. Its internal name, `artifact-exporter.udp-syslog`, is unchanged.
 
-All configuration changes are saved to the NATS KV `EXPORTERS` bucket and propagate to the Artifact Exporter service within seconds. The USM Anywhere, Azure Blob Storage and Google Cloud Storage settings save numbers and switches in the form their exporters read.
+| Field | Applies to | Default | Description |
+|-------|------------|---------|-------------|
+| **Protocol** | All | UDP | **UDP** sends one datagram per message. **TCP** and **TLS (RFC 5425)** keep a connection open, reconnect when it drops, and hold messages while it is down. TLS also encrypts the connection and verifies the server's certificate |
+| **Server** | All | none | Host name or IP address of the syslog server |
+| **Server Port** | All | 514 | Usually 514 for UDP and TCP, 6514 for TLS |
+| **Export Type** | All | Artifact | **Raw Message** sends the original log line; **Artifact** sends the artifact as JSON |
+| **Source Masquerading** | UDP | Off | Sends with the original source address and port of the syslog message |
+| **Framing** | TCP, TLS | Octet counting | **Octet counting (RFC 5425)** prefixes each message with its length and is recommended. **Newline (non-transparent)** ends each message with a line feed; a line feed inside a message is sent as `#012` |
+| **Queue Size** | TCP, TLS | 1,000 | Messages held while the connection is down (1 to 10,000). A message that finds the queue full is not acknowledged, so it is delivered again later |
+| **CA Certificate (PEM)** | TLS | System CAs | The CA certificates that sign the server's certificate |
+| **Server Name** | TLS | The **Server** value | The name the server's certificate must carry. Set it when you connect by IP address to a server whose certificate names a host |
+| **Client Certificate (PEM, optional)** and **Client Key (PEM, optional)** | TLS | None | For a server that requires a client certificate. Give both or neither |
+
+TLS is always version 1.2 or later and always verifies the server's certificate and name; there is no setting to skip the check. A field that does not apply to the chosen protocol is refused when you save.
+
+!!! info "Upgrading from 1.2.0"
+    - An existing UDP syslog exporter keeps working unchanged: a setting saved before 1.2.1 has no protocol and is read as UDP.
+    - A UDP syslog exporter whose **Server** is a host name now sends to the address that name resolves to. Before 1.2.1 a host name was not resolved: the datagrams went to the Conductor host itself, or, with **Source Masquerading** on, every message failed. An exporter set up with an IP address is not affected.
+
+!!! warning "Syslog over TCP and TLS has no receiver acknowledgement"
+    Messages sent in the moments before a syslog receiver restarts or crashes can be lost: syslog over TCP and TLS gives the sender no acknowledgement that the receiver read a message. Octet-counted framing is recommended. With **Newline** framing, an rsyslog receiver needs `supportOctetCountedFraming="off"` on its input, for example `input(type="imtcp" port="514" supportOctetCountedFraming="off")`. Otherwise rsyslog reads a message that begins with a digit as a length, and that message and the ones after it are stored corrupted or not at all.
+
+#### Forwarding to Google Security Operations (SecOps)
+
+Google SecOps takes syslog through a forwarder (the SecOps forwarder, or Bindplane) that you run in your network.
+
+To map the artifacts to UDM, add WitFoo's custom parser in SecOps: see the [Google SecOps (Chronicle)](../exporters/google-secops.md) guide, which also covers sending through the **Splunk** exporter.
+
+1. On the forwarder, add a syslog collector that listens on TCP with TLS: set its TCP address and port, its server certificate and key, and, if you set a minimum TLS version, `TLSv1_2` or `TLSv1_3`. Do not give a TLS collector a UDP address. Choose the collector's log type to match the **Export Type** you will send.
+2. Note the CA that signed the forwarder's certificate, and the name or IP address the certificate carries.
+3. In the Conductor UI, add **Syslog (UDP, TCP, TLS)** and set:
+    - **Protocol**: TLS (RFC 5425)
+    - **Server** and **Server Port**: the forwarder's address and the collector's port
+    - **Framing**: Newline. If an rsyslog relay with default settings sits between Conductor and the forwarder, use **Octet counting** toward it, or set `supportOctetCountedFraming="off"` on its input
+    - **CA Certificate (PEM)**: the CA from step 2, unless it is a public CA
+    - **Server Name**: the name on the forwarder's certificate, when you connect by IP address
+    - **Export Type**: **Raw Message** to forward the original log lines, **Artifact** to forward WitFoo's normalized JSON
+4. Save. The connector shows **Success** once messages flow. If it shows **Warning**, read the message: `certificate signed by unknown authority` means the CA certificate is missing or wrong, a message saying the certificate is valid for another name means **Server Name** does not match, and a TLS alert such as `tls: certificate required` usually means the forwarder requires a client certificate.
 
 ## Connector Health and Retries
 

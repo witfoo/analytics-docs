@@ -1,6 +1,6 @@
 # Environment Variables
 
-Reference for the WitFoo Analytics 1.2.0 environment variables that an operator sets.
+Reference for the WitFoo Analytics 1.2.1 environment variables that an operator sets.
 
 On a WFA-managed appliance, WFA builds each container's environment, and you change behaviour through `node.json` (see [WFA node.json keys](#wfa-nodejson-keys) below). The variables on this page are set directly only on Docker Compose and standalone stacks, in the root `.env` file of the checkout (`docker/.env` is a link to it) or in the shell you run `docker compose` from.
 
@@ -47,6 +47,8 @@ Before 1.2.0, `LISTEN_IP` published every service. See [Docker Compose Reference
 | Variable | Service | Default | Description |
 | --- | --- | --- | --- |
 | `WF_TRUSTED_PROXIES` | reverse proxy | (empty) | Comma-separated addresses or CIDRs of the load balancers whose `X-Forwarded-For` the edge believes. With it unset, a TLS edge trusts no forwarder. An edge without TLS, or in LB mode, trusts the private ranges `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` and `127.0.0.1` for one more release, with a startup WARN. `X-Real-IP` is never read. Entries wider than /8 (IPv4) or /32 (IPv6), and entries that do not parse, are dropped with an ERROR. Behind a load balancer, set it to the load balancer's own address, not a private-network range, before you enable the MCP exposure listener. A list that includes `10.0.0.0/8`, `172.16.0.0/12` or `192.168.0.0/16`, or an entry that overlaps the proxy's own Docker network, is accepted with a WARN, but every client behind the load balancer then shares one failed-authentication count on `/mcp`. |
+| `WF_TRUSTED_CDN` | reverse proxy | (unset, off) | **Not supported for production use in 1.2.1.** `cloudflare` keys each request on the visitor's address from Cloudflare's `CF-Connecting-IP` instead of the Cloudflare edge's, but only when the request arrives through a load balancer declared in `WF_TRUSTED_PROXIES` and `WF_TRUSTED_CDN_ORIGIN_AUTH` is `own-cert-aop`; otherwise the edge logs why and reads no CDN header. It requires Authenticated Origin Pulls with your own certificate, checked at the load balancer. Unset, empty or `none`: off. |
+| `WF_TRUSTED_CDN_ORIGIN_AUTH` | reverse proxy | (unset) | `own-cert-aop` states that the declared load balancers accept a Cloudflare connection only through Authenticated Origin Pulls with your own certificate (zone-level or per-hostname). The edge cannot check this statement. `WF_TRUSTED_CDN=cloudflare` stays off without it. |
 | `WF_ALLOWED_ORIGINS` | reverse proxy | (empty = same origin only) | Comma-separated origins allowed to open WebSocket connections through the proxy (`/ws/chat`, `/ws/graph`, `/ws/events` and the Conductor WebSocket routes). A refused origin gets `403` `{"error":"Origin not allowed"}`. |
 | `WF_ALLOWED_ORIGINS` | dispatcher | (empty = same origin only) | Comma-separated origins allowed to call `POST /mcp`. A request that carries an `Origin` header must match, whatever credential it presents. A browser page that calls `/mcp` must be listed even when the appliance serves it. Clients that send no `Origin` need no entry. |
 | `TLS_ENABLED` | reverse proxy | `true` in the compose files | Turns HTTPS on when exactly `true` |
@@ -80,7 +82,7 @@ On a WFA appliance (WFA 2.5.1 or later), WFA sets the first five from `node.json
 | --- | --- | --- | --- |
 | `WF_MCP_HTTP_ENABLED` | dispatcher | `false` | Serves the Streamable HTTP MCP transport at `POST /mcp`. Unset, `/mcp` does not exist (`404`). |
 | `MCP_PUBLIC_URL` | api, dispatcher | (unset) | The MCP URL as an app is given it: `https`, a host, the path `/mcp` exactly, in canonical form (lowercase host, no default port, no trailing slash). It is the token audience; the issuer is this URL without `/mcp`. Needed for app sign-in. |
-| `MCP_OAUTH_UI_URL` | api, dispatcher | (unset) | The `https` address of the analytics UI, where a signed-in user approves an app. The authorization endpoint is this URL plus `/ui/oauth/authorize`. Needed for app sign-in. |
+| `MCP_OAUTH_UI_URL` | api, dispatcher, incident-engine | (unset) | The `https` address of the analytics UI, where a signed-in user approves an app. The authorization endpoint is this URL plus `/ui/oauth/authorize`. Needed for app sign-in. From 1.2.1 it is also the only base for links in notifications: with it unset, a notification carries no link (no Slack link block, no "View ..." line in the email, no `url` key in the webhook body). |
 | `MCP_OAUTH_CIMD` | api, dispatcher | `on` | `on` or `off`. `off` means only pre-registered clients can sign in; set it where the appliance's only egress is a corporate proxy. |
 | `MCP_EXPOSURE_PORT` | reverse proxy | (unset, off) | Port of the MCP exposure listener, which serves `/mcp` and the app sign-in endpoints and nothing else. WFA uses 8444. |
 | `MCP_RELAY_ENABLED` | reverse proxy, api | (absent) | `true` while the AI-connector relay runs. Written by WFA only. |
@@ -93,7 +95,7 @@ App sign-in is available only when both `MCP_PUBLIC_URL` and `MCP_OAUTH_UI_URL` 
 
 ## Artifact receiver capacity
 
-These variables set the limits of artifact-ingestion. A WFA appliance has no setting for the `WF_CONN_` variables in 1.2.0.
+These variables set the limits of artifact-ingestion. A WFA appliance has no setting for the `WF_CONN_` variables in 1.2.1.
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -112,9 +114,16 @@ With a memory budget set, the receiver lowers its connection caps from it: 1,024
 | Variable | Service | Default | Description |
 | --- | --- | --- | --- |
 | `GRAPH_PROCESSOR_TTL_ARTIFACTS` | graph-processor, api, incident-engine, dispatcher | `2592000` (30 days) | The artifact-retention **fallback**. The policy is the organization's **Retention → Search** setting; this value applies when that is not set or cannot be read. It is also the fallback for how far back a search may reach. |
+| `GRAPH_NODE_TOUCH_SECONDS` | graph-processor | `60` | How long, in seconds, the graph processor serves the client, server and user nodes of artifacts from one resolution of each. A whole number from 0 to 3600 (a larger one is lowered to 3600); `0` turns the cache off, as before 1.2.1. A node's "last observed" time can be up to this many seconds old. |
+| `GRAPH_NODE_PORTS_TRIM` | graph-processor | `enabled` | The one-time service-port trim of 1.2.1, which cuts each asset's stored service-port list to at most 64. `off` postpones it; remove the setting and the trim resumes where it stopped. |
 | `DISRUPTION_SKIP_SETTLED` | incident-engine | `true` | The disruption check leaves alone incidents whose leads cannot have changed since the last check. `false` checks every incident in full every time. Compose only; a WFA appliance runs the default. |
 | `RESPONDER_QUEUE_BUDGET_MB` | responder-engine | `128` | Memory, in MiB, that requests waiting for a responder worker may hold together (1 to 4,096). A request that finds no room gets `503` with `Retry-After: 1`. |
 | `CASSANDRA_BROADCAST_RPC_ADDRESS` | cassandra | (unset) | The address Cassandra advertises to clients. An IPv6-only analytics Cassandra container needs it: without it the container refuses to start. |
+
+### Removed or ignored in 1.2.1
+
+- `EMAIL_BACKFILL` and `EMAIL_BACKFILL_INTERVAL_HOURS` are ignored: the email-to-user backfill they controlled is retired. The graph processor logs one line for each of them that is set.
+- `ANALYTICS_BASE_URL` and `PUBLIC_BASE_URL` are no longer read. Links in notifications use `MCP_OAUTH_UI_URL` (see [MCP](#mcp)).
 
 ## Feature Flags
 
@@ -152,19 +161,22 @@ When these are empty, Prometheus skips remote write.
 
 ## WFA node.json keys
 
-On a WFA-managed appliance, set these keys in `node.json`, then run `wfa restart`. They need WFA 2.5.1 or later; install WFA 2.5.4, the current release.
+On a WFA-managed appliance, set these keys in `node.json`, then run `wfa restart`. They need WFA 2.5.1 or later unless a row says otherwise; install WFA 2.5.8 or later, the release that ships with 1.2.1.
 
 | Key | Default | Description |
 | --- | --- | --- |
 | `mcp_http_enabled` | `false` | Turns on the HTTP MCP transport (`WF_MCP_HTTP_ENABLED` on the dispatcher) |
 | `mcp_exposure_enabled` | `false` | Opens the MCP exposure listener on host port 8444 (IPv4). Has an effect only together with `mcp_http_enabled` |
 | `mcp_public_url` | (unset) | `MCP_PUBLIC_URL` for app sign-in |
-| `mcp_oauth_ui_url` | (unset) | `MCP_OAUTH_UI_URL` for app sign-in |
+| `mcp_oauth_ui_url` | (unset) | `MCP_OAUTH_UI_URL` for app sign-in, and the base for links in notifications. WFA 2.5.8 and earlier pass it only to the api and the dispatcher, so the channel test links while rule, system-alert and report notifications carry no link yet |
 | `mcp_oauth_cimd` | `on` | `MCP_OAUTH_CIMD` |
 | `mcp_relay_enabled`, `mcp_relay_handle`, `mcp_relay_credential`, `mcp_relay_ack`, `mcp_relay_revoke_pending` | (absent) | The AI-connector relay's state. Written only by `wfa mcp-relay`; do not set them by hand |
 | `trusted_proxies` | (unset) | The load balancers in front of the appliance, for example `["192.0.2.10"]`. WFA passes the list to the reverse proxy as `WF_TRUSTED_PROXIES` |
+| `trusted_cdn`, `trusted_cdn_origin_auth` | (unset) | `WF_TRUSTED_CDN` and `WF_TRUSTED_CDN_ORIGIN_AUTH` on the reverse proxy. Not supported for production use in 1.2.1. WFA 2.5.6 or later; earlier WFA ignores them |
 | `graph_worker_count` | (unset: 4 workers) | Graph-processor worker count, 1 to 64 |
 | `graph_appliance_touch_seconds` | (unset: 60) | How long the graph processor serves one appliance's artifacts from one lookup of its node, 0 to 3600; `0` turns the cache off |
+| `graph_node_touch_seconds` | (unset: 60) | `GRAPH_NODE_TOUCH_SECONDS`: how long the graph processor serves the client, server and user nodes of artifacts from one resolution of each, 0 to 3600; `0` turns the cache off. WFA 2.5.6 or later |
+| `graph_node_ports_trim` | (unset: runs) | `false` postpones the one-time service-port trim of 1.2.1 (`GRAPH_NODE_PORTS_TRIM=off`); remove it and the trim resumes where it stopped. WFA 2.5.6 or later |
 
 !!! warning "Re-running wfa configure or wfa fetch"
     Re-running `wfa configure` or `wfa fetch` (including `wfa configure --license-file`) keeps the `mcp_` keys, but writes `node.json` **without** `trusted_proxies`. Add `trusted_proxies` again after each re-run, then run `wfa restart`.

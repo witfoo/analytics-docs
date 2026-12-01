@@ -63,14 +63,22 @@ Exports artifacts as files transferred via SCP to a remote server.
 | Credentials | SSH key or password authentication |
 | Row Limits | Maximum rows per file |
 
-### UDP Syslog
+### Syslog (UDP, TCP, TLS)
 
-Exports artifacts as syslog messages over UDP.
+Exports artifacts as syslog messages over UDP, TCP or TLS (RFC 5425). Up to 1.2.0 this exporter was labelled **UDP Syslog** and sent over UDP only; an exporter saved before 1.2.1 keeps working unchanged over UDP.
 
 | Setting | Description |
 |---------|-------------|
-| Host | Destination syslog server |
-| Port | UDP port number |
+| Protocol | UDP (default), TCP, or TLS (RFC 5425) |
+| Server | Destination syslog server, by host name or IP address |
+| Port | Server port (default 514; TLS receivers usually listen on 6514) |
+| Export Type | Raw message or artifact JSON |
+| Source Masquerading | UDP only: send with the original source address of the message |
+| Framing | TCP and TLS only: octet counting (default, recommended) or newline |
+| Queue Size | TCP and TLS only: messages held while the connection is down (default 1,000) |
+| TLS settings | TLS only: CA certificate, server name, and an optional client certificate and key |
+
+Over TCP and TLS the exporter reconnects when the connection drops and holds up to the queue size of messages until the receiver is back. TLS is always version 1.2 or later and always verifies the receiver's certificate. Syslog over TCP and TLS has no acknowledgement from the receiver, so messages sent in the moments before a receiver restarts or crashes can be lost. See [Exporter Configuration](ui/exporters.md#syslog-udp-tcp-tls) for every field, the receiver settings and a Google SecOps forwarding how-to.
 
 ### Local FileSystem
 

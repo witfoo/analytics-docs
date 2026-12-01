@@ -31,7 +31,7 @@ The browser session path on `/ws/chat` is kept, with four changes in 1.2.0:
 - **Everyone else needs a custom role** that holds `mcp:connect`. See [Permissions](../../reference/permissions.md).
 
 !!! note "A gate, not a grant"
-    `mcp:connect` lets a user connect. It does not grant any data. A connected user reaches only the tools, and the `manage_*` actions, whose permissions they also hold. The two tools that need no other permission, `mcp_info` and `get_system_health`, need only `mcp:connect`. See [Tools](tools.md).
+    `mcp:connect` lets a user connect. It does not grant any data. A connected user reaches only the tools whose permissions they also hold. The two tools that need no other permission, `mcp_info` and `get_system_health`, need only `mcp:connect`. See [Tools](tools.md).
 
 With `mcp:connect` a user can:
 

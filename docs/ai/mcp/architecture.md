@@ -60,7 +60,7 @@ Admission runs on every request except `ping` and `notifications/*` on an open W
 
 ### Authorization
 
-Authorization checks the permission the tool needs, or, for the eight `manage_*` tools, the permission of the requested `action`, against the permissions admission just resolved. Anything ambiguous is denied. For an app approved with read access only (`mcp:read`), the user's permissions are narrowed to their `:read` permissions. See [Tools](tools.md) for the permission each tool needs.
+Authorization checks the one permission the tool needs, set by the tool's name alone, against the permissions admission just resolved. No argument changes which permission is checked. Anything ambiguous is denied. For an app approved with read access only (`mcp:read`), the user's permissions are narrowed to their `:read` permissions. See [Tools](tools.md) for the permission each tool needs.
 
 When a tool calls the incident engine, the dispatcher sends a short-lived token that carries only the one permission it just checked, and the incident engine checks it again where its route carries a permission.
 

@@ -77,6 +77,12 @@ Resetting or changing a user's password ends their sessions in the same way.
 
 Only a platform administrator can edit, disable, enable, re-role or reset the password of an account that carries the platform-administrator flag or holds a role with a `platform:` permission. Anyone else is refused, and the page says "Only a platform administrator can change this user's status."
 
+## Access and sign-in behaviour (1.2.1)
+
+- **Access Not Permitted.** A page you do not have access to takes you to the **Access Not Permitted** page, not the home page. The page shows its text in your language and links only to pages you can open, leaving out pages of a menu hidden for your licence or for a switched-off feature. It no longer offers a Request Access email to WitFoo support.
+- **Tenant administration.** A platform administrator can open tenant administration whatever their roles. An organization administrator who is not a platform administrator is refused it, and goes to **Access Not Permitted**.
+- **Signing in just after a password change.** Signing in within a second of changing your password, or of ending your sessions, waits a moment and signs you in, instead of asking you to try again later.
+
 ## Signed out at upgrade
 
 Upgrading to 1.2.0 signs every user out once. Users sign in again.

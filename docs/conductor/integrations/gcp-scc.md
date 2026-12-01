@@ -27,7 +27,7 @@ Google's centralized security and risk management platform for GCP resources.
 - [ ] Active Google Cloud organization (not just a project)
 - [ ] SCC Standard or Premium tier enabled
 - [ ] IAM access to create service accounts
-- [ ] Network: Conductor can reach `securitycenter.googleapis.com` on port 443
+- [ ] Network: Conductor can reach `securitycenter.googleapis.com` on port 443, and resolves `*.googleapis.com` through its own DNS to a public address
 
 ## Step 1: Create API Credentials
 
@@ -75,6 +75,32 @@ Google's centralized security and risk management platform for GCP resources.
 !!! tip "Finding Your Organization ID"
     Navigate to **Cloud Identity** → **Account** → **Account Settings** or
     run: `gcloud organizations list`
+
+### Host Field and Network Requirements (1.2.1)
+
+The settings form also has an optional **Host** field. Leave it empty to use
+the default, `https://securitycenter.googleapis.com`. If you set it (for
+example, a regional endpoint when data residency is enabled), it must be a
+Google API host over https:
+
+- It must have the form `https://<name>.googleapis.com`, with no path, and use
+  port 443 (or no port)
+- Private Service Connect endpoints (`*.p.googleapis.com`) and sovereign-cloud
+  hosts outside `googleapis.com` are refused; use the public endpoint
+
+A host that breaks these rules stops the connector at setup, with a message
+naming the problem.
+
+The connector connects only to Google's public API endpoint, so the network
+must meet these requirements:
+
+- The appliance must resolve Google's API host names (`*.googleapis.com`)
+  through its own DNS, even when it reaches them through an HTTPS proxy
+- The answer must be a public address
+
+An appliance that can resolve public names only through its proxy, or whose
+DNS maps `googleapis.com` to an internal address, cannot fetch SCC findings in
+1.2.1.
 
 ## Step 3: Validate Data Flow
 
@@ -126,6 +152,17 @@ gcloud scc findings list <organization-id> --source="-" --limit=5
 - **Premium tier** adds Event Threat Detection, Container Threat Detection, etc.
 - Check your SCC tier under **Security** → **Security Command Center** →
   **Settings**
+
+### Connector Stops at Setup
+
+- Read the connector's message: it names the problem with the **Host** value
+- Clear **Host** to use the default endpoint, or enter a public
+  `https://<name>.googleapis.com` host on port 443 (see
+  [Host Field and Network Requirements](#host-field-and-network-requirements-121))
+- Replace a Private Service Connect (`*.p.googleapis.com`) or sovereign-cloud
+  host with the public endpoint
+- If the connector starts but cannot reach Google, check that the appliance
+  resolves `*.googleapis.com` through its own DNS to a public address
 
 ### No Data Appearing
 

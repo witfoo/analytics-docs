@@ -4,11 +4,14 @@ WitFoo Analytics lets AI clients such as Claude Desktop, Cursor and Claude Code 
 
 ## What is MCP?
 
-The Model Context Protocol is an open standard for connecting AI clients to external data and tools. WitFoo's MCP server exposes 44 tools that an AI client can call during a conversation: 28 read-only tools and 16 that change state. See [Tools](tools.md) for the full list.
+The Model Context Protocol is an open standard for connecting AI clients to external data and tools. WitFoo's MCP server exposes 58 tools that an AI client can call during a conversation: 35 read-only tools and 23 that change state. See [Tools](tools.md) for the full list.
 
-## How MCP works in 1.2.0
+!!! note "The `manage_*` tools are replaced in 1.2.1"
+    The eight `manage_*` tools of 1.2.0 are replaced by single-purpose tools, and each tool's permission is set by its name alone. Anything that calls an old name must change. See [Replaced in 1.2.1](tools.md#replaced-in-121).
 
-- **Every connection is a real user.** An AI client connects with a credential that belongs to one user. It reaches only the tools, and the actions, that user's own permissions allow, and those permissions are checked live on every request.
+## How MCP works in 1.2.0 and later
+
+- **Every connection is a real user.** An AI client connects with a credential that belongs to one user. It reaches only the tools that user's own permissions allow, and those permissions are checked live on every request.
 - **Administrators see and end connections.** An administrator can list and revoke every personal key and every connected app in the organization.
 - **Off by default.** Connections by personal key, by app sign-in and over HTTP `/mcp` are off until you turn them on. See [Turning MCP On](configuration.md).
 - **Air-gapped appliances are supported.** The MCP server runs on the appliance itself and needs no outside service.
@@ -56,5 +59,5 @@ The Model Context Protocol is an open standard for connecting AI clients to exte
 - [AI-Connector Relay](relay.md): reaching the appliance through WitFoo without an inbound port.
 - [Connecting AI Clients & Marketplaces](connect-clients.md): configuration for Claude, Cursor, ChatGPT and other clients, and WitFoo's listing in Claude's directory.
 - [Connect WitFoo to ChatGPT and Claude](connect-chatgpt-claude.md): step-by-step setup for both apps, through the single connector address or your appliance's own address.
-- [Tools](tools.md): the 44 tools and the permission each one needs.
+- [Tools](tools.md): the 58 tools and the permission each one needs.
 - [Errors](errors.md): the responses MCP clients can receive and what they mean.

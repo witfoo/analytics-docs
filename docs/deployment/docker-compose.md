@@ -73,12 +73,12 @@ cd docker
 docker compose -f docker-compose.aio-conductor.yml up -d --build
 ```
 
-This adds the Conductor services (broker edge, signal server, signal parser, artifact filter, artifact exporter and Conductor UI) to the standard AIO deployment. The signal server publishes 514 (TCP and UDP), 1514, 5044 and 6514; the broker edge publishes 4223 and 8223 on `INTERNAL_LISTEN_IP`. See [Conductor Pipeline](conductor.md) for details on the Conductor services.
+This adds the Conductor services (broker edge, signal server, signal parser, artifact filter, artifact exporter and Conductor UI) to the standard AIO deployment. The signal server publishes 514 (TCP and UDP), 1514, 5044, 6514 and 2055 (UDP); the broker edge publishes 4223 and 8223 on `INTERNAL_LISTEN_IP`. See [Conductor Pipeline](conductor.md) for details on the Conductor services.
 
 This file sets `WF_JWT_SECRET`, which it requires (`openssl rand -hex 32`).
 
 !!! note "NetFlow and IPFIX"
-    The compose files do not publish port 2055/udp for the NetFlow and IPFIX listener. To use it, add `2055:2055/udp` to the signal server's ports, then enable the listener under **Log Servers** in the Conductor UI.
+    From 1.2.1 the Conductor compose files publish `2055:2055/udp` on the signal server for the NetFlow and IPFIX listener, so you no longer add it by hand. The listener still stays off until you enable it under **Log Servers** in the Conductor UI.
 
 ## Data Node
 
@@ -96,6 +96,9 @@ NODE_IP=10.0.1.10 CASSANDRA_SEEDS=10.0.1.10,10.0.1.11 \
 | `CASSANDRA_DC` | `dc1` | Datacenter name |
 
 Ports exposed: `9042` (CQL), `7000` (inter-node communication).
+
+!!! warning "A cluster needs one certificate authority"
+    From 1.2.1 the Cassandra image carries no TLS key, and a node with nothing mounted generates its own key and certificate, which only that node trusts. Before you upgrade a cluster to 1.2.1, mount on every node a key and certificate signed by one certificate authority, with that CA bundle, at `/certs` (read-only): `server.key`, `server.crt` and `ca-bundle.crt`. Without them the nodes cannot connect to each other. See [Cassandra TLS](#cassandra-tls).
 
 !!! note "Cassandra heap"
     The Cassandra image ignores `MAX_HEAP_SIZE`, so `CASSANDRA_HEAP` and `CASSANDRA_NEWSIZE` do not change the heap. To size it, add `JVM_EXTRA_OPTS` to the `cassandra` service's environment, for example `JVM_EXTRA_OPTS: -Xms4G -Xmx4G`.
@@ -197,6 +200,21 @@ logging:
 | `prometheus-data` | prometheus | Metrics time-series data |
 | `grafana-data` | grafana | Dashboard definitions and settings |
 
+### Cassandra TLS
+
+From 1.2.1 the Cassandra image carries no TLS key of its own:
+
+- A key and certificate mounted for Cassandra at `/certs` are used: `server.key` with `server.crt`, or `private.key` with `cassandra.crt`. A `ca-bundle.crt` mounted beside them becomes the trusted CA.
+- With nothing mounted, Cassandra generates a key and certificate on its first start and keeps them across restarts. A recreated container generates a new pair.
+- If the mounted key and certificate cannot be used (one is missing, unreadable, empty or encrypted, or the key does not match the certificate), Cassandra does not start and logs one `FATAL` line naming the problem. Mount a matching pair, or remove the mount so that Cassandra generates its own.
+- The WitFoo services and `cqlsh` need no change. A client of your own that trusted the certificate built into the 1.2.0 image must stop relying on it.
+
+A cluster of several nodes needs one certificate authority: see [Data Node](#data-node). On a WFA appliance nothing changes, because Cassandra keeps using the key and certificate WFA supplies.
+
+### Cassandra Commit Log
+
+From 1.2.1 the Cassandra commit log is kept in `commitlog` under the Cassandra data directory (`/var/lib/cassandra/commitlog` in the container, on the `cassandra-data` volume; in the Compose bundle, `${WF_DATA_ROOT}/cassandra/commitlog`), so it survives a container recreate. It can use up to 8 GiB of that disk, or a quarter of it if the disk is smaller. Before 1.2.1 it was kept inside the container and discarded whenever the container was recreated; the upgrade discards the 1.2.0 container's commit log, as any recreate on 1.2.0 did.
+
 ### Health Checks
 
 All application services expose a `/health` endpoint. Health check configuration:
@@ -209,6 +227,10 @@ All application services expose a `/health` endpoint. Health check configuration
 | `start_period` | 10-120s | Grace period during startup |
 
 Cassandra has the longest start period (60-120s) due to JVM warm-up and schema initialization.
+
+Before 1.2.1 the Cassandra container could hang at start: on a host where it hung with one CPU core busy, the database never started and the services that need it did not come up. From 1.2.1 the container no longer uses the component that hung.
+
+From 1.2.1 the Compose bundle for installs without WFA, like WFA 2.5.7 or later, checks Cassandra with one lighter `nodetool` process instead of two, so on a host short of CPU the database is less likely to be marked unhealthy while it is serving. The compose files in `docker/` keep the `cqlsh` check listed above.
 
 ### Restart Policy
 
@@ -250,6 +272,26 @@ Where many Conductors reach the receiver from one address (a NAT or a load balan
 | 9090 | prometheus | HTTP | `INTERNAL_LISTEN_IP` | Prometheus web UI |
 
 The reverse proxy no longer serves an `/ingestion/` path. A Conductor whose artifact endpoint was typed by hand with that prefix gets `404`; point it at `https://<analytics-host>:8443/v1/conductor/artifacts/batch`.
+
+## Rolling Back to 1.2.0
+
+Before you roll a Docker Compose install back to 1.2.0, run `nodetool drain` in the Cassandra container.
+
+In the Compose bundle for installs without WFA, run it from the bundle directory:
+
+```bash
+./wf compose exec cassandra nodetool drain
+```
+
+The bundle's project is named `witfoo-analytics` unless you chose another name with `./wf init --project`, so its Cassandra container is `witfoo-analytics-cassandra-1` by default. `./wf compose exec` finds the container whatever the project name.
+
+With the compose files in `docker/`, the container is named `witfoo-analytics-cassandra`:
+
+```bash
+docker exec witfoo-analytics-cassandra nodetool drain
+```
+
+1.2.0 keeps the commit log inside the container again and does not read the one 1.2.1 kept in the data directory. A rollback needs no Cassandra TLS step: it restores 1.2.0's Cassandra TLS setup. A rollback also brings back the component that could hang the database container at start.
 
 ## Verifying Image Signatures
 
