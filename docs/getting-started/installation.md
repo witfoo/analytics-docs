@@ -84,6 +84,9 @@ WitFoo Appliances are available on major cloud marketplaces:
 
 Install the WitFoo Appliance directly on a physical or virtual server using the provided install scripts:
 
+!!! tip "Catalyst Cloud"
+    In Catalyst Cloud, launch an instance from Catalyst's `ubuntu-24.04-x86_64` image and run the Ubuntu script below. See [Catalyst Cloud](../deployment/catalyst-cloud.md) for sizing, storage, security groups and scaling.
+
 **Ubuntu 24:**
 
 1. Start with a fresh Ubuntu 24 server installation.
