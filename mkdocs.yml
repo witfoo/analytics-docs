@@ -244,6 +244,7 @@ nav:
       - WFA: deployment/wfa.md
       - Monitoring: deployment/monitoring.md
       - TLS: deployment/tls.md
+      - Catalyst Cloud: deployment/catalyst-cloud.md
       - Conductor: deployment/conductor.md
   - Conductor:
       - conductor/index.md
