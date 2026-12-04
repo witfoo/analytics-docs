@@ -14,9 +14,9 @@ This page explains how to run WitFoo Analytics in [Catalyst Cloud](https://catal
 | Remote collection | Add **Conductor** nodes to either topology | Data sources in other networks or sites. See [Deployment roles](../getting-started/deployment-roles.md) |
 
 !!! warning "Multi-node data clusters are not available yet"
-    In WFA 2.5.10 a deployment supports **one** Analytics Data Node. The wizard asks for seed addresses on a Data Node, but each Data Node still starts as a separate single-node database. Several Data Nodes do not join into one cluster, and the database keeps one copy of each record (replication factor 1). Don't deploy more than one Data Node per deployment until the release notes say that clustering is supported. Grow the Data Node vertically instead (see [Scaling](#scaling)).
+    In WFA 2.5.10 a deployment supports **one** Analytics Data Node. The wizard asks for seed addresses on a Data Node, but each Data Node still starts as a separate single-node database. Several Data Nodes do not join into one cluster, and the database keeps one copy of each record (replication factor 1). Don't deploy more than one Data Node per deployment until the release notes say that clustering is supported. A separate Data Node also gives no redundancy: it holds the only copy of the data, just as a single node does. Grow the Data Node vertically instead (see [Scaling](#scaling)).
 
-Running more than one Processing Node against the same data is not covered on this page.
+Run one Processing Node per Data Node, however many organizations it serves. More than one Processing Node on the same Data Node is not supported in WFA 2.5.x. Each Processing Node works on every organization in the database, so a second one would repeat its work and its scheduled reports.
 
 ## Sizing with Catalyst flavors
 
