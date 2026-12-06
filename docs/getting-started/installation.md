@@ -61,7 +61,7 @@ Pre-built Ubuntu 24 virtual machine images are available for the following hyper
     The default SSH credentials are `witfooadmin` / `F00theN0ise!`. Change these immediately after first login. See [First Login](first-login.md) for details.
 
 !!! note "Red Hat Enterprise Linux"
-    WitFoo does not provide RHEL images. To run an appliance on RHEL 10 in your hypervisor, install RHEL 10 yourself with your own Red Hat subscription and follow the RHEL 10 steps in [Option C](#option-c-bare-metal).
+    WitFoo does not provide RHEL images. To run an appliance on RHEL in your hypervisor, install RHEL 9 or 10 yourself with your own Red Hat subscription and follow the RHEL steps in [Option C](#option-c-bare-metal).
 
 ### Option B: Cloud Marketplace
 
@@ -110,20 +110,20 @@ Install the WitFoo Appliance on a physical server, or on a VM or cloud instance 
 
 3. The script installs Docker CE and its dependencies, then installs the WitFoo Agent (WFA).
 
-**RHEL 10:**
+**RHEL 9 or 10:**
 
-WitFoo does not provide RHEL images: you supply the RHEL 10 system and its Red Hat subscription. The full guide, with a kickstart partitioning example, is [Install on RHEL 10](https://github.com/witfoo/witfoo-appliances/blob/main/RHEL_INSTALL.md).
+WitFoo does not provide RHEL images: you supply the RHEL 9 or 10 system and its Red Hat subscription. Rebuilds such as Rocky Linux, AlmaLinux and Oracle Linux are not supported. The full guide, with a kickstart partitioning example, is [Install on RHEL 9 or 10](https://github.com/witfoo/witfoo-appliances/blob/main/RHEL_INSTALL.md).
 
-1. Install RHEL 10 (x86_64, Minimal Install or Server) with the [partition layout](https://github.com/witfoo/witfoo-appliances#disk-partition-layout): `/docker`, `/var/log`, `/var/log/audit`, `/cassandra_commit` and `/data` each on their own volume.
+1. Install RHEL 9 or 10 (x86_64, Minimal Install or Server) with the [partition layout](https://github.com/witfoo/witfoo-appliances#disk-partition-layout): `/docker`, `/var/log`, `/var/log/audit`, `/cassandra_commit` and `/data` each on their own volume. Log in with the admin account you created when you installed RHEL: the script creates no user and sets no WitFoo password.
 
-2. Register the system with your own Red Hat subscription, and check that the BaseOS and AppStream repositories are listed:
+2. Make sure the system can install packages from the BaseOS and AppStream repositories. With your own Red Hat subscription, register it; on a cloud provider's pay-as-you-go RHEL image, the provider's repositories are already enabled. Then check that both repositories are listed:
 
     ```bash
-    sudo subscription-manager register
+    sudo subscription-manager register   # not on a pay-as-you-go cloud image
     sudo dnf repolist
     ```
 
-3. Download the install script and check the system. `--check-only` checks the operating system, subscription, internet access, CPU, memory, disk and partition layout against the role you name, and changes nothing:
+3. Download the install script and check the system. `--check-only` checks the operating system, the repositories, internet access, CPU, memory, disk and partition layout against the role you name, and changes nothing:
 
     ```bash
     curl -fsSL https://raw.githubusercontent.com/witfoo/witfoo-appliances/main/rhel-install.sh -o rhel-install.sh
@@ -139,7 +139,7 @@ WitFoo does not provide RHEL images: you supply the RHEL 10 system and its Red H
     sudo ./rhel-install.sh --role aio-conductor
     ```
 
-    The script updates the system, replaces podman with Docker CE (it asks first if podman has containers or images), keeps Docker's data in `/docker`, installs the WitFoo Agent, and, if firewalld is running, opens the role's ports to every source; narrow them to the systems that need them. SELinux stays enforcing. Every run is logged to `/var/log/witfoo-install.log`. Run `sudo ./rhel-install.sh --help` for every option.
+    The script updates the system, replaces podman with Docker CE (it asks first if podman has containers or images), checks Docker's and WitFoo's package signing keys against their published fingerprints, keeps Docker's data in `/docker` (labelled for SELinux, which stays enforcing) and installs the WitFoo Agent. It never turns firewalld on; if firewalld is running, it keeps SSH allowed and opens the ports the role serves. The WitFoo Agent opens further ports itself when it starts, so to limit which systems can reach the appliance, use a network firewall or your cloud provider's security group. Every run is logged to `/var/log/witfoo-install.log`. Run `sudo ./rhel-install.sh --help` for every option.
 
 ## Step 2: Configure the Appliance
 
