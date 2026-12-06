@@ -19,7 +19,7 @@ Each role has its own minimum RAM and CPU (logical CPUs), which the configuratio
 |------|-----------|-----------|------------|
 | Analytics AIO + Conductor | 6 | 28 GB | 200 GB |
 | Analytics AIO | 4 | 20 GB | 200 GB |
-| Analytics Processing Node | 2 | 6 GB | 100 GB |
+| Analytics Processing Node | 2 | 8 GB | 100 GB |
 | Analytics Data Node | 2 | 12 GB | 500 GB |
 | Conductor | 2 | 8 GB | — |
 | Console | 1 | 4 GB | — |
@@ -71,11 +71,17 @@ WitFoo Appliances are available on major cloud marketplaces:
 
 2. Select an instance size that meets the [hardware requirements](#hardware-requirements) for your intended role.
 
-3. Configure your security group or firewall rules to allow:
-    - **Port 22** — SSH (administration)
-    - **Port 443** — HTTPS (web UI)
+3. Configure your security group or firewall rules. Open only the ports your node's role uses, and only from the sources that need them:
+    - **22/tcp** (SSH), from your administrators' addresses only.
+    - **443/tcp** (HTTPS web UI), from your administrators' networks.
+    - **Conductor and Analytics AIO + Conductor nodes**, from your log sources only: **514** TCP and UDP (syslog), **6514/tcp** (syslog over TLS), **7514/tcp** (syslog with octet counting), **5044-5045/tcp** (Beats), and **2055/udp** (NetFlow and IPFIX) only if you turn that listener on in the Conductor UI. See [Signal Server](../conductor/signal-server.md).
+    - **Analytics and Reporter nodes that receive from Conductors on other hosts**: **8443/tcp** (artifact ingestion over TLS), from those Conductors only.
+    - **Analytics Data nodes**: **9042/tcp** (Cassandra), from the other Analytics nodes in your cluster only.
 
-4. Connect via SSH using your cloud provider's key pair or the default credentials.
+4. Marketplace images ship with no default password and with password SSH logins off. Log in with an SSH key:
+    - **AWS:** log in as `witfooadmin` with the key pair you chose at launch.
+    - **Azure:** log in as the admin user you named when you deployed the VM, with its SSH key. If the deployment chose a password instead, Azure turns password logins on, so use an SSH key.
+    - **Google Cloud:** log in with an SSH key from the instance or project metadata, or with OS Login.
 
 !!! tip "Cloud Instance Sizing"
     An Analytics AIO + Conductor node needs at least 6 vCPUs and 28 GB RAM; an Analytics AIO node needs at least 4 vCPUs and 20 GB RAM. For production workloads, 16 vCPUs and 32 GB RAM with 1 TB disk is recommended.
@@ -146,7 +152,7 @@ After configuration completes, the WFA daemon starts all services for your selec
 See [First Login](first-login.md) for detailed instructions on the onboarding process.
 
 !!! danger "Change Default Passwords"
-    Both the SSH and web UI default passwords must be changed immediately after first login. See [First Login](first-login.md) for instructions.
+    Change the web UI default password immediately after first login. If you logged in over SSH with the published default password (the downloadable VM images), change that password too; cloud marketplace images have no SSH password. See [First Login](first-login.md) for instructions.
 
 !!! info "WFA 2.5.1 and later may set the administrator password"
     On the first start of WFA 2.5.1 or later, if `admin@witfoo.com` still has the shipped default password and the password file from the wizard's **Admin Account** step is still on the node, WFA applies that password to the account. If you cannot sign in, run `sudo wfa user-reset` on the node. See [WFA Configure Wizard](wfa-configure.md).

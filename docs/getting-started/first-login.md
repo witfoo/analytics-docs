@@ -9,6 +9,8 @@ After deploying and configuring your WitFoo Appliance, this page guides you thro
 
 ### SSH Access
 
+Cloud marketplace images have no SSH password: log in with your SSH key as described in [Installation](installation.md) (Option B), and skip the password change below.
+
 | Field | Value |
 |-------|-------|
 | Username | `witfooadmin` |
