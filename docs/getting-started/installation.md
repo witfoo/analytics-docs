@@ -60,6 +60,9 @@ Pre-built Ubuntu 24 virtual machine images are available for the following hyper
 !!! danger "Change Default Credentials Immediately"
     The default SSH credentials are `witfooadmin` / `F00theN0ise!`. Change these immediately after first login. See [First Login](first-login.md) for details.
 
+!!! note "Red Hat Enterprise Linux"
+    WitFoo does not provide RHEL images. To run an appliance on RHEL 10 in your hypervisor, install RHEL 10 yourself with your own Red Hat subscription and follow the RHEL 10 steps in [Option C](#option-c-bare-metal).
+
 ### Option B: Cloud Marketplace
 
 WitFoo Appliances are available on major cloud marketplaces:
@@ -88,7 +91,7 @@ WitFoo Appliances are available on major cloud marketplaces:
 
 ### Option C: Bare Metal
 
-Install the WitFoo Appliance directly on a physical or virtual server using the provided install scripts:
+Install the WitFoo Appliance on a physical server, or on a VM or cloud instance you installed yourself, using the provided install scripts. The scripts install Docker CE and the WitFoo Agent; the operating system's users and SSH settings stay as you set them, so there is no default WitFoo password.
 
 !!! tip "Catalyst Cloud"
     In Catalyst Cloud, launch an instance from Catalyst's `ubuntu-24.04-x86_64` image and run the Ubuntu script below. See [Catalyst Cloud](../deployment/catalyst-cloud.md) for sizing, storage, security groups and scaling.
@@ -105,21 +108,38 @@ Install the WitFoo Appliance directly on a physical or virtual server using the 
     sudo ./ubuntu-install.sh
     ```
 
-3. The script installs all dependencies, creates the `witfooadmin` user, and installs the WFA daemon.
+3. The script installs Docker CE and its dependencies, then installs the WitFoo Agent (WFA).
 
 **RHEL 10:**
 
-1. Start with a fresh RHEL 10 server installation.
+WitFoo does not provide RHEL images: you supply the RHEL 10 system and its Red Hat subscription. The full guide, with a kickstart partitioning example, is [Install on RHEL 10](https://github.com/witfoo/witfoo-appliances/blob/main/RHEL_INSTALL.md).
 
-2. Download and run the install script:
+1. Install RHEL 10 (x86_64, Minimal Install or Server) with the [partition layout](https://github.com/witfoo/witfoo-appliances#disk-partition-layout): `/docker`, `/var/log`, `/var/log/audit`, `/cassandra_commit` and `/data` each on their own volume.
+
+2. Register the system with your own Red Hat subscription, and check that the BaseOS and AppStream repositories are listed:
+
+    ```bash
+    sudo subscription-manager register
+    sudo dnf repolist
+    ```
+
+3. Download the install script and check the system. `--check-only` checks the operating system, subscription, internet access, CPU, memory, disk and partition layout against the role you name, and changes nothing:
 
     ```bash
     curl -fsSL https://raw.githubusercontent.com/witfoo/witfoo-appliances/main/rhel-install.sh -o rhel-install.sh
     chmod +x rhel-install.sh
-    sudo ./rhel-install.sh
+    sudo ./rhel-install.sh --check-only --role aio-conductor
     ```
 
-3. The script installs all dependencies, creates the `witfooadmin` user, and installs the WFA daemon.
+    The roles are `aio-conductor`, `aio`, `processing`, `data`, `conductor` and `console`. Fix anything reported as `FAILED`.
+
+4. Run the install with the same role:
+
+    ```bash
+    sudo ./rhel-install.sh --role aio-conductor
+    ```
+
+    The script updates the system, replaces podman with Docker CE (it asks first if podman has containers or images), keeps Docker's data in `/docker`, installs the WitFoo Agent, and, if firewalld is running, opens the role's ports to every source; narrow them to the systems that need them. SELinux stays enforcing. Every run is logged to `/var/log/witfoo-install.log`. Run `sudo ./rhel-install.sh --help` for every option.
 
 ## Step 2: Configure the Appliance
 
