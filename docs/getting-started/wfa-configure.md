@@ -42,9 +42,7 @@ The broker ports (client port 4223, leaf port 4443, maximum data 1024 MB) and th
 
 A WitFoo license is required to pull container images and activate services. The organization ID and organization name are assigned from the license; the wizard does not ask for them.
 
-**Cloud deployments** (AWS, Azure, Google Cloud marketplace instances): the wizard detects the cloud deployment and fetches the license automatically.
-
-**On-premises deployments:**
+**Every deployment**, cloud marketplace instances (AWS, Azure, Google Cloud) included, shows this menu:
 
 ```text
   1. I have a license key — enter it manually
