@@ -1,9 +1,15 @@
 site_name: WitFoo Analytics Documentation
-# The docs are served at docs.witfoo.com, which Cloudflare rewrites onto the
-# gh-pages `latest` alias that mike publishes. site_url must name the host readers
-# and search engines actually use: it is what MkDocs writes into every canonical
-# link and into sitemap.xml. Pointing it at github.io told Google the whole site
-# lived on URLs that 404 on this host, and split ranking signal across two domains.
+# docs.witfoo.com serves a plain `mkdocs build` of this repo's main branch at the
+# site root, from WitFoo's own web server behind Cloudflare; it is rebuilt a few
+# minutes after every merge to main. It is not GitHub Pages and has no mike
+# versions: /latest/ and /versions.json are 404 there. The mike versions that
+# .github/workflows/deploy.yml publishes to gh-pages (`dev` on every push to main,
+# X.Y.Z plus the `latest` alias on a release dispatch) are served only at
+# witfoo.github.io/analytics-docs. site_url must still name docs.witfoo.com, the
+# host readers and search engines actually use: it is what MkDocs writes into every
+# canonical link and into sitemap.xml, including on the gh-pages builds. Pointing it
+# at github.io told Google the whole site lived on URLs that 404 on docs.witfoo.com,
+# and split ranking signal across two domains.
 site_url: https://docs.witfoo.com/
 site_description: Documentation for WitFoo Analytics — Security Operations Platform
 repo_url: https://github.com/witfoo/analytics-docs
