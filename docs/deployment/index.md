@@ -190,5 +190,6 @@ The reverse-proxy automatically applies 7 OWASP security headers to all response
 - [Monitoring](monitoring.md) -- Prometheus metrics, Grafana dashboards, and alerting
 - [TLS Configuration](tls.md) -- HTTPS setup and certificate management
 - [Conductor Pipeline](conductor.md) -- Log collection and signal processing
+- [Where the Appliance Keeps Its Keys](appliance-keys.md) -- Where an appliance stores its keys and how to protect them
 - [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) -- Steps before and after the upgrade
 - [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md) -- Steps for upgrading from 1.1.x
