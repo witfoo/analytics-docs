@@ -25,7 +25,7 @@ WitFoo does not hold a copy of your appliance's data. Backups are yours to sched
 
 Amazon Data Lifecycle Manager policies work the same way if you already use them.
 
-Scheduled backups are taken while the appliance is running. A snapshot taken while the appliance runs is crash-consistent: it holds what a sudden power loss would leave on the disk. WitFoo restored such a snapshot, and the appliance came back healthy with its stored data. But files written in the last few seconds before the snapshot may be incomplete.
+Scheduled backups are taken while the appliance is running. A snapshot taken while the appliance runs is crash-consistent: it holds what a sudden power loss would leave on the disk. WitFoo restored such a snapshot, and the appliance came back healthy with its stored data. But files written in the last minute or so before the snapshot may be incomplete or empty: in WitFoo's test, two files written about 40 seconds before the snapshot came back empty.
 
 ### Before an update or a change: an on-demand snapshot
 
