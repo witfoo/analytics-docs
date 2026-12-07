@@ -52,7 +52,7 @@ WitFoo Analytics ingests security artifacts from your infrastructure, correlates
 
     ---
 
-    Monitor container health, system resources, and configure alerting thresholds.
+    Monitor container health and system resources, and get notified about disk capacity, license and artifact-loss events.
 
     [:octicons-arrow-right-24: User Guide](user-guide/health/index.md)
 
