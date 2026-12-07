@@ -86,6 +86,9 @@ WitFoo Appliances are available on major cloud marketplaces:
     - **Azure:** log in as the admin user you named when you deployed the VM, with its SSH key. If the deployment chose a password instead, Azure turns password logins on, so use an SSH key.
     - **Google Cloud:** log in with an SSH key from the instance or project metadata, or with OS Login.
 
+!!! tip "Backups on AWS"
+    On AWS, back up the appliance with EBS snapshots or an AWS Backup plan, and take a snapshot before each update. See [AWS Backup and Restore](../deployment/aws-backup-restore.md).
+
 !!! tip "Cloud Instance Sizing"
     An Analytics AIO + Conductor node needs at least 6 vCPUs and 28 GB RAM; an Analytics AIO node needs at least 4 vCPUs and 20 GB RAM. For production workloads, 16 vCPUs and 32 GB RAM with 1 TB disk is recommended.
 
