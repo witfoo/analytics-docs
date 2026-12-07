@@ -246,6 +246,7 @@ nav:
       - TLS: deployment/tls.md
       - Catalyst Cloud: deployment/catalyst-cloud.md
       - AWS Backup and Restore: deployment/aws-backup-restore.md
+      - Updating and Rolling Back: deployment/update-rollback.md
       - Conductor: deployment/conductor.md
   - Conductor:
       - conductor/index.md
