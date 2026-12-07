@@ -9,7 +9,10 @@ After deploying and configuring your WitFoo Appliance, this page guides you thro
 
 ### SSH Access
 
-Cloud marketplace images have no SSH password: log in with your SSH key as described in [Installation](installation.md) (Option B), and skip the password change below.
+These credentials apply to the downloadable Ubuntu VM images only (Installation, Option A).
+
+- Cloud marketplace images have no SSH password: log in with your SSH key as described in [Installation](installation.md) (Option B), and skip the password change below.
+- On a system you installed yourself and set up with an install script (Installation, Option C), including every RHEL appliance, log in with the admin account you created when you installed the operating system. There is no WitFoo SSH user or password; skip the password change below.
 
 | Field | Value |
 |-------|-------|

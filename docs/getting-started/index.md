@@ -63,7 +63,7 @@ See [Deployment Roles](deployment-roles.md) for per-role hardware requirements.
 
 Before you begin, ensure you have:
 
-- A supported hypervisor (VMware, Hyper-V, QEMU), cloud account (AWS, Azure, Google Cloud), or bare metal server running Ubuntu 24 or RHEL 10
+- A supported hypervisor (VMware, Hyper-V, QEMU), cloud account (AWS, Azure, Google Cloud), or your own server running Ubuntu 24, or RHEL 9 or 10 on your own Red Hat subscription (WitFoo does not provide RHEL images)
 - Network access to the appliance on port **443** (HTTPS)
 - A WitFoo license key (or request a 15-day trial during configuration)
 
