@@ -21,6 +21,8 @@ Release 1.2.1 has steps to take before you upgrade:
 - **A Cassandra cluster run outside WFA** needs, on every node, a key and certificate signed by one certificate authority, mounted with that CA bundle. Without them the nodes cannot connect to each other. See [Cassandra TLS](tls.md#cassandra-tls).
 - **WFA-managed appliances** update the Analytics images to 1.2.1 and install WFA 2.5.8 or later. WFA 2.5.8 is the WFA release that ships with 1.2.1.
 
+Take a snapshot of the appliance before you upgrade. Restoring it returns the appliance's data, configuration and WFA package, but unless the appliance is in offline mode, it takes its release channel's newest images again when it starts; to roll back and stay rolled back, contact WitFoo support before you restore. See [Updating and Rolling Back an Appliance](update-rollback.md).
+
 See [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) for every step and the known limitations. If you are upgrading from 1.1.x, also read [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md), which covers the steps that release added, such as setting `AUTH_CONFIG_ENCRYPTION_KEY` on Docker Compose stacks.
 
 ## Deployment Methods
@@ -190,6 +192,7 @@ The reverse-proxy automatically applies 7 OWASP security headers to all response
 - [Monitoring](monitoring.md) -- Prometheus metrics, Grafana dashboards, and alerting
 - [TLS Configuration](tls.md) -- HTTPS setup and certificate management
 - [Conductor Pipeline](conductor.md) -- Log collection and signal processing
+- [Updating and Rolling Back an Appliance](update-rollback.md) -- Snapshot, update, check, and roll back
 - [Where the Appliance Keeps Its Keys](appliance-keys.md) -- Where an appliance stores its keys and how to protect them
 - [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) -- Steps before and after the upgrade
 - [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md) -- Steps for upgrading from 1.1.x

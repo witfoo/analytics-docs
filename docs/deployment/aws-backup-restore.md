@@ -13,7 +13,7 @@ WitFoo does not hold a copy of your appliance's data. Backups are yours to sched
 
 - **Encrypt the volume.** Turn on EBS encryption when you launch the appliance, or turn on EBS encryption by default for your account and Region. Snapshots of an encrypted volume are encrypted with the same key.
 - **Treat snapshots as sensitive.** A snapshot holds the appliance's configuration, including the keys and credentials the appliance uses, and the security data it has collected. Do not share a snapshot outside your organization or make it public. Use IAM to limit who can copy, share or restore snapshots, and keep the KMS key policy to the people and roles that need it.
-- **Know what a restore gives back.** A restore returns the appliance to the moment of the snapshot. Anything the appliance received after that moment is not in the restored appliance unless your sources send it again.
+- **Know what a restore gives back.** A restore returns the appliance to the moment of the snapshot, except for its container images: unless the appliance is in offline mode, it takes its release channel's newest images again when it starts. Anything the appliance received after that moment is not in the restored appliance unless your sources send it again.
 
 ## Back up the appliance
 
@@ -29,7 +29,7 @@ Scheduled backups are taken while the appliance is running. A snapshot taken whi
 
 ### Before an update or a change: an on-demand snapshot
 
-Take a snapshot before you update the appliance or change its configuration, so you can roll back by restoring it. For the most consistent copy, stop the appliance's services and flush pending writes to disk first:
+Take a snapshot before you update the appliance or change its configuration, so you can restore it if the update or the change goes wrong. A restore does not keep the appliance on its earlier images; for the whole update and roll-back procedure, and what a restore does not roll back, see [Updating and Rolling Back an Appliance](update-rollback.md). For the most consistent copy, stop the appliance's services and flush pending writes to disk first:
 
 ```bash
 sudo wfa stop

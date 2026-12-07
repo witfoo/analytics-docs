@@ -20,6 +20,10 @@ The full release notes are on GitHub: [WitFoo Analytics 1.2.1](https://github.co
 
 ## Before you upgrade
 
+### Take a snapshot
+
+On a WFA appliance, take a snapshot of every disk the appliance uses before you upgrade. `wfa update rollback` does not restore earlier images in this release, so restoring the snapshot is the only way back, and unless the appliance is in offline mode, a restore on its own does not keep the appliance on 1.2.0: see [Rollback to 1.2.0](#rollback-to-120) and [Updating and Rolling Back an Appliance](../deployment/update-rollback.md).
+
 ### A Console behind a load balancer
 
 Name the load balancer in the Console's `node.json` `trusted_proxies` **before** you upgrade to 1.2.1. A Console that follows a moving branch tag takes the new Console image automatically when it is published.
@@ -144,6 +148,10 @@ On a Docker Compose install without WFA, the Cassandra commit log used to be kep
 At its first start, 1.2.1 drops one of the two text-search indexes on artifacts, which no search used, freeing about half the disk space the two took. Searches are unchanged. A rollback to 1.2.0 does not rebuild it.
 
 ## Rollback to 1.2.0
+
+On a WFA appliance, restoring the snapshot you took before the upgrade returns the appliance's data, configuration and WFA package to the moment of the snapshot. Unless the appliance is in offline mode, it does not keep its earlier images: WFA pulls its release channel's newest images each time it starts, so if the channel serves 1.2.1, the restored appliance runs 1.2.1 again on the restored data. To roll back to 1.2.0 and stay there, contact WitFoo support before you restore. See [After a restore, the appliance takes the newest images again](../deployment/update-rollback.md#after-a-restore-the-appliance-takes-the-newest-images-again).
+
+The points below describe 1.2.0 running again on data that 1.2.1 has used, for example on a Docker Compose install that returns to the 1.2.0 images:
 
 - Notification rules stop sending again and the rules list shows blank rows, as before 1.2.1. A rule that uses any of the three artifact-loss events is kept and can be deleted; an API update that sends its list of events is refused, because 1.2.0 does not accept those events.
 - A licensed appliance's primary organization again takes the on/off state of each Work Definition WitFoo ships from WitFoo's detection content at every restart, so a choice made in 1.2.1 for Degraded Service/Hardware, AI Agent Activity or Web Reconnaissance is not kept there. Other organizations, and unlicensed appliances, keep them as 1.2.1 left them.
