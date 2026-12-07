@@ -10,7 +10,7 @@ Real-time and historical metrics for all Docker containers. Auto-refreshes every
 
 ### [Alerts](alerts.md)
 
-Configurable alert rules for container metrics and service availability.
+Alert rules for container metrics. In 1.2.1 they can be created and saved, but they are not evaluated and send no notifications. For health notifications that are sent, use [notification rules](../../admin-guide/settings/notifications.md) for disk capacity, license and artifact-loss events.
 
 ## Dashboard Overview
 
@@ -69,5 +69,5 @@ Updates every 15 seconds via silent background requests.
 | Action | Required Permission |
 | --- | --- |
 | View health data | `health:read` |
-| Configure alerts | `health:manage` |
+| Manage alert configurations | `health:manage` |
 | View metrics | `metrics:read` |

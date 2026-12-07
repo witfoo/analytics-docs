@@ -9,12 +9,19 @@ Container metrics and system health monitoring.
 | GET | `/v1/health/containers` | `health:read` | List container metrics |
 | GET | `/v1/health/containers/:name` | `health:read` | Container detail |
 | GET | `/v1/health/containers/:name/history` | `health:read` | Historical metrics |
-| GET | `/v1/health/alerts` | `health:read` | List active alerts |
-| POST | `/v1/health/alerts` | `health:manage` | Create alert rule |
-| PUT | `/v1/health/alerts/:id` | `health:manage` | Update alert rule |
-| DELETE | `/v1/health/alerts/:id` | `health:manage` | Delete alert rule |
+| GET | `/v1/health/alerts/config` | `health:read` | List alert configurations |
+| POST | `/v1/health/alerts/config` | `health:manage` | Create alert configuration |
+| GET | `/v1/health/alerts/config/:id` | `health:read` | Get an alert configuration |
+| PUT | `/v1/health/alerts/config/:id` | `health:manage` | Update alert configuration (the alert type cannot be changed) |
+| DELETE | `/v1/health/alerts/config/:id` | `health:manage` | Delete alert configuration |
+| GET | `/v1/health/alerts` | `health:read` | List raised alerts, optionally filtered by `status`, `config_id` or `affected_service` |
+| GET | `/v1/health/alerts/:id` | `health:read` | Get a raised alert |
+| POST | `/v1/health/alerts/:id/acknowledge` | `health:manage` | Acknowledge a raised alert |
+| POST | `/v1/health/alerts/:id/resolve` | `health:manage` | Resolve a raised alert |
 | GET | `/v1/metrics` | `metrics:read` | Prometheus metrics |
 | GET | `/v1/system/status` | Authenticated | System status, including `artifact_loss` (see below) |
+
+In 1.2.1 alert configurations are saved but not evaluated, so no alerts are raised and the list of raised alerts is empty. See [Alerts](../../user-guide/health/alerts.md).
 
 ## GET /v1/system/status
 

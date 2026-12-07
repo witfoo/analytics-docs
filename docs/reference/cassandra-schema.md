@@ -5,8 +5,9 @@ Overview of the WitFoo Analytics Cassandra database schema.
 ## Keyspace
 
 ```sql
-CREATE KEYSPACE IF NOT EXISTS witfoo
-WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
+CREATE KEYSPACE IF NOT EXISTS analytics_v2
+WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}
+AND durable_writes = true;
 ```
 
 ## Core Tables
@@ -40,10 +41,16 @@ WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
 
 ## Health Tables
 
-| Table | Partition Key | Description |
+| Table | Primary Key | Description |
 | --- | --- | --- |
-| `container_metrics` | `org_id, container_name, metric_id` | Container stats |
-| `health_alerts` | `org_id, alert_id` | Alert rules |
+| `container_health_metrics` | `((org_id, container_name), recorded_at)` | Container metric samples (kept 30 days) |
+| `container_health_containers` | `((org_id), container_name)` | Containers that recorded a sample in the last 30 days |
+| `system_health_snapshots` | `((org_id), health_id)` | System health snapshots (kept 7 days) |
+| `cassandra_health_snapshots` | `((org_id), checked_at)` | Database cluster health snapshots (kept 7 days) |
+| `health_alert_config` | `((org_id), config_id)` | Alert configurations |
+| `health_alerts` | `((org_id), alert_id)` | Raised alerts (kept 90 days) |
+
+In each primary key, the columns inside the inner parentheses are the partition key and the columns after them are clustering columns. For example, `health_alert_config` is partitioned by `org_id` alone, and `config_id` is a clustering column.
 
 ## Notification Tables
 
