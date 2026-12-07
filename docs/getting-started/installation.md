@@ -77,7 +77,7 @@ WitFoo Appliances are available on major cloud marketplaces:
 3. Configure your security group or firewall rules. Open only the ports your node's role uses, and only from the sources that need them:
     - **22/tcp** (SSH), from your administrators' addresses only.
     - **443/tcp** (HTTPS web UI), from your administrators' networks.
-    - **Conductor and Analytics AIO + Conductor nodes**, from your log sources only: **514** TCP and UDP (syslog), **6514/tcp** (syslog over TLS), **7514/tcp** (syslog with octet counting), **5044-5045/tcp** (Beats), and **2055/udp** (NetFlow and IPFIX) only if you turn that listener on in the Conductor UI. See [Signal Server](../conductor/signal-server.md).
+    - **Conductor and Analytics AIO + Conductor nodes**, from your log sources only: **6514/tcp** (syslog over TLS, recommended), **7514/tcp** (syslog with octet counting), **5044-5045/tcp** (Beats), **514** TCP and UDP (syslog without encryption) only for sources that cannot send syslog over TLS, and **2055/udp** (NetFlow and IPFIX) only if you turn that listener on in the Conductor UI. See [Signal Server](../conductor/signal-server.md#choosing-a-syslog-port).
     - **Analytics and Reporter nodes that receive from Conductors on other hosts**: **8443/tcp** (artifact ingestion over TLS), from those Conductors only.
     - **Analytics Data nodes**: **9042/tcp** (Cassandra), from the other Analytics nodes in your cluster only.
 
