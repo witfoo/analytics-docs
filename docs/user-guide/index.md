@@ -30,7 +30,7 @@ Subscribe to and publish threat intelligence feeds. Manage intelligence jobs, br
 
 ### [Health](health/index.md)
 
-Monitor system health with real-time container metrics, historical performance data, and configurable alert rules for CPU, memory, disk, and service availability.
+Monitor system health with real-time container metrics, historical performance data, and alert rules for container metrics (saved but not evaluated in 1.2.1).
 
 ## Navigation
 

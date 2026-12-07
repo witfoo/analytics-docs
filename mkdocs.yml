@@ -247,6 +247,7 @@ nav:
       - Catalyst Cloud: deployment/catalyst-cloud.md
       - AWS Backup and Restore: deployment/aws-backup-restore.md
       - Updating and Rolling Back: deployment/update-rollback.md
+      - Where the Appliance Keeps Its Keys: deployment/appliance-keys.md
       - Conductor: deployment/conductor.md
   - Conductor:
       - conductor/index.md
