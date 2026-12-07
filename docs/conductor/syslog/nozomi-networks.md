@@ -18,7 +18,7 @@ security data.
 | **Category** | OT Security |
 | **Collection** | Push: CEF over syslog |
 | **Parser** | `nozomi_n2os` |
-| **Conductor Listener** | Syslog TCP or UDP 514, or Secure Syslog TLS 6514 |
+| **Conductor Listener** | Secure Syslog TLS 6514 (recommended), or Syslog TCP or UDP 514 |
 | **Vendor Docs** | [Nozomi Networks: Common Event Format (CEF)](https://technicaldocs.nozominetworks.com/guardian/latest/products/n2os/topics/administration/settings/data-integration/c_n2os_admin_settings_data-integration_cef.html) |
 
 !!! note "Parser availability"
@@ -33,22 +33,30 @@ security data.
     account on it.
 
 - [ ] Administrator access to the Guardian or CMC web console
-- [ ] Network: the Guardian or CMC can reach Conductor on TCP 514 (or 6514).
-      OT and IT networks are often separated by firewalls, so check the path first
+- [ ] Network: the Guardian or CMC can reach Conductor on TCP 6514 (or on TCP 514
+      if it cannot send TLS). OT and IT networks are often separated by
+      firewalls, so check the path first
 - [ ] The matching listener is enabled on the Conductor
       [Log Server page](../ui/log-servers.md)
 
 ## Step 1: Enable the Syslog Listener on Conductor
 
 1. Open the **Conductor UI** at `https://<conductor-ip>/admin/settings/log-servers`
-2. Make sure **Syslog TCP** (port 514) is enabled. For encrypted transport,
-   enable **Secure Syslog TLS** (port 6514). Port 6514 uses TLS when TLS is
-   enabled on the Conductor node (the configuration wizard's default); plain
-   TCP otherwise
+2. Make sure **TCP/6514 (Syslog over TLS)** is enabled. Port 6514 uses TLS
+   when TLS is enabled on the Conductor node (the configuration wizard's
+   default); plain TCP otherwise
+3. **TCP/514 (Syslog)** and **UDP/514 (Syslog)** are on by default. If the
+   Guardian or CMC cannot send syslog over TLS, keep **TCP/514 (Syslog)** on, and
+   allow port 514 at a network firewall in front of the node, or your cloud
+   security group, only from the Guardian or CMC and any other sources that must
+   use it. If the Guardian or CMC sends over TLS and no other
+   source sends to port 514, switch off both port 514 listeners (see
+   [Choosing a Syslog Port](../signal-server.md#choosing-a-syslog-port))
 
-!!! tip "Prefer TCP or TLS"
-    UDP syslog can drop messages under load. Use TCP 514 or 6514 for alerts
-    you need to keep.
+!!! tip "Prefer TLS on port 6514"
+    With TLS enabled on the Conductor node, port 6514 encrypts alerts in
+    transit. If you must use port 514, prefer TCP to UDP: UDP syslog can drop
+    messages under load.
 
 ## Step 2: Add a CEF Endpoint in Nozomi
 
@@ -59,9 +67,11 @@ security data.
 4. From the **Choose a configuration** list, select **CEF**
 5. Enter Conductor's IP address or host name and the port of the listener you
    enabled in Step 1
-6. For encrypted transport, select **TLS**. To have the sensor check
-   Conductor's certificate against a certificate authority, also select
-   **CA-emitted TLS certificate**
+6. If you send to port 6514 on a Conductor node with TLS enabled (the
+   configuration wizard's default), select **TLS**: on such a node, port 6514
+   accepts TLS only. To have the sensor check Conductor's certificate against
+   a certificate authority, also select **CA-emitted TLS certificate**. If you
+   send to TCP 514, leave **TLS** cleared, because port 514 never uses TLS
 7. Save the endpoint
 
 !!! warning "Send straight to Conductor"

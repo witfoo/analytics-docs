@@ -45,7 +45,12 @@ Things to know:
 
 ### Enable/Disable Toggles
 
-Each log server connector has an independent toggle. Disabled connectors stop listening on their respective ports.
+Each log server connector has an independent toggle. When you switch a connector off, the signal server stops listening on its port. The Conductor node can still publish that port on the host, so block the port at a network firewall in front of the node, or your cloud security group, if no source should reach it.
+
+**UDP/514 (Syslog)** and **TCP/514 (Syslog)** are on by default. If no source needs syslog on port 514, switch them off and block port 514 at a network firewall in front of the node, or your cloud security group.
+
+!!! warning "Keep at least one log server on"
+    If every log server is switched off, the signal server switches the syslog and Beats listeners, including both port 514 listeners, back on by itself. This happens the next time it starts, and also while it runs, whenever it reconnects to its configuration store. To keep the port 514 listeners off, leave at least one other listener, such as **TCP/6514 (Syslog over TLS)**, switched on.
 
 ### Masquerading Options
 
@@ -60,7 +65,7 @@ Log server connectors support protocol masquerading, which allows a listener to 
 Changes are saved to the NATS KV `SERVERS` bucket and propagate to the Signal Server service within seconds. No container restart is required.
 
 !!! tip
-    For most deployments, enable **UDP/514 (Syslog)** for general syslog collection and **TCP/6514 (Syslog over TLS)** for devices that support encrypted transport. Port 6514 uses TLS when TLS is enabled on the Conductor node (the configuration wizard's default); plain TCP otherwise. Use the Beats listeners (ports 5044–5045) for environments with Elastic Beats agents deployed on endpoints.
+    For most deployments, send syslog to **TCP/6514 (Syslog over TLS)**. Port 6514 uses TLS when TLS is enabled on the Conductor node (the configuration wizard's default); plain TCP otherwise. **TCP/514 (Syslog)** and **UDP/514 (Syslog)** are on by default. Keep them on only for sources that cannot send syslog over TLS, allow port 514 at a network firewall in front of the node, or your cloud security group, only from those sources, and switch them off otherwise. Use the Beats listeners (ports 5044–5045) for environments with Elastic Beats agents deployed on endpoints.
 
 ## Sending from Elastic Beats
 

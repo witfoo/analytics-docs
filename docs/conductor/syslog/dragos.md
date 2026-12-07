@@ -16,7 +16,7 @@ alongside the rest of your security data.
 | **Category** | OT Security |
 | **Collection** | Push: CEF over syslog |
 | **Parser** | Dragos Platform parser |
-| **Conductor Listener** | Syslog TCP or UDP 514, or Secure Syslog TLS 6514 |
+| **Conductor Listener** | Secure Syslog TLS 6514 (recommended), or Syslog TCP or UDP 514 |
 | **Vendor Docs** | Dragos Platform Syslog Integration Guide, in the Dragos Customer Portal |
 
 !!! note "Parser availability"
@@ -31,18 +31,25 @@ alongside the rest of your security data.
     integrations and notification rules.
 
 - [ ] Access to the Dragos Platform **Admin** and **Notification** pages
-- [ ] Network: the Dragos Platform can reach Conductor on TCP 514 (or 6514).
-      OT and IT networks are often separated by firewalls, so check the path first
+- [ ] Network: the Dragos Platform can reach Conductor on TCP 6514 (or on TCP 514
+      if it cannot send TLS). OT and IT networks are often separated by
+      firewalls, so check the path first
 - [ ] The matching listener is enabled on the Conductor
       [Log Server page](../ui/log-servers.md)
 
 ## Step 1: Enable the Syslog Listener on Conductor
 
 1. Open the **Conductor UI** at `https://<conductor-ip>/admin/settings/log-servers`
-2. Make sure **Syslog TCP** (port 514) is enabled. For encrypted transport,
-   enable **Secure Syslog TLS** (port 6514). Port 6514 uses TLS when TLS is
-   enabled on the Conductor node (the configuration wizard's default); plain
-   TCP otherwise
+2. Make sure **TCP/6514 (Syslog over TLS)** is enabled. Port 6514 uses TLS
+   when TLS is enabled on the Conductor node (the configuration wizard's
+   default); plain TCP otherwise
+3. **TCP/514 (Syslog)** and **UDP/514 (Syslog)** are on by default. If the
+   Dragos Platform cannot send syslog over TLS, keep **TCP/514 (Syslog)** on, and
+   allow port 514 at a network firewall in front of the node, or your cloud
+   security group, only from the Dragos Platform and any other sources that must
+   use it. If the Dragos Platform sends over TLS and no other
+   source sends to port 514, switch off both port 514 listeners (see
+   [Choosing a Syslog Port](../signal-server.md#choosing-a-syslog-port))
 
 ## Step 2: Add Conductor as a Syslog Server in Dragos
 
@@ -50,8 +57,8 @@ alongside the rest of your security data.
 2. In the **Syslog** section, select **LAUNCH**
 3. Select **ADD NEW SERVER**, then enter Conductor's IP address or host name,
    the port of the listener you enabled in Step 1 and its protocol
-4. For TCP and TLS, set the message delimiter to **newline**. Conductor's TCP
-   514 and 6514 listeners read one record per line
+4. For TLS and TCP, set the message delimiter to **newline**. Conductor's
+   6514 and TCP 514 listeners read one record per line
 5. Select **NEXT**
 6. For the **Message Template**, use a CEF template whose header names Dragos
    and Platform as the vendor and product (`CEF:0|Dragos|Platform|...`), as in
