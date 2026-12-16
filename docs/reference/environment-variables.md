@@ -181,4 +181,4 @@ On a WFA-managed appliance, set these keys in `node.json`, then run `wfa restart
 | `graph_node_ports_trim` | (unset: runs) | `false` postpones the one-time service-port trim of 1.2.1 (`GRAPH_NODE_PORTS_TRIM=off`); remove it and the trim resumes where it stopped. WFA 2.5.6 or later |
 
 !!! warning "Re-running wfa configure or wfa fetch"
-    Re-running `wfa configure` or `wfa fetch` (including `wfa configure --license-file`) keeps the `mcp_` keys, but writes `node.json` **without** `trusted_proxies`. Add `trusted_proxies` again after each re-run, then run `wfa restart`.
+    Re-running `wfa configure` or `wfa fetch` keeps the `mcp_` keys, but writes `node.json` **without** `trusted_proxies`. Add `trusted_proxies` again after each re-run, then run `wfa restart`.

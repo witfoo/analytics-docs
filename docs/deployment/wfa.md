@@ -88,7 +88,7 @@ WFA 2.5.1 and later change the appliance in these ways:
 - **RHEL.** On RHEL, auto-update forces a metadata refresh, and turning auto-update off removes the units earlier releases wrote. `logrotate.service` reports failed every hour on RHEL nodes because WFA keeps a backup of the rsyslog rotation file in `/etc/logrotate.d`; logs are still rotated.
 
 !!! warning "Re-running `wfa configure` or `wfa fetch` drops `trusted_proxies`"
-    A re-run of `wfa configure` or `wfa fetch` (including `wfa configure --license-file`) keeps the MCP settings but writes `node.json` without `trusted_proxies`. Add `trusted_proxies` again after each re-run, then run `sudo wfa restart`.
+    A re-run of `wfa configure` or `wfa fetch` keeps the MCP settings but writes `node.json` without `trusted_proxies`. Add `trusted_proxies` again after each re-run, then run `sudo wfa restart`.
 
 !!! warning "A Console behind a load balancer"
     On a Console behind a load balancer, add the load balancer's addresses to `trusted_proxies` in `/witfoo/configs/node.json` and run `sudo wfa restart` **before** you upgrade to 1.2.1. Until you do, every node that registers through the load balancer shares one registration and configuration request budget, so nodes can be delayed registering. See [TLS Configuration](tls.md#load-balancers-and-trusted-proxies).

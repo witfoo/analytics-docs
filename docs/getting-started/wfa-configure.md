@@ -262,7 +262,7 @@ You can re-run `sudo wfa configure` (or `sudo wfa fetch`) to change settings.
 - **Other settings that no prompt asks for are not kept.** This includes `trusted_proxies`.
 
 !!! warning "Add `trusted_proxies` again after every re-run"
-    A re-run of `wfa configure` or `wfa fetch` (including `wfa configure --license-file`) writes `node.json` without `trusted_proxies`. Add it again after each re-run, then run `sudo wfa restart`. See [TLS Configuration](../deployment/tls.md).
+    A re-run of `wfa configure` or `wfa fetch` writes `node.json` without `trusted_proxies`. Add it again after each re-run, then run `sudo wfa restart`. See [TLS Configuration](../deployment/tls.md).
 
 The wizard does not set the MCP keys. To turn on MCP, add them to `node.json` by hand and run `sudo wfa restart`. They need WFA 2.5.1 or later. See [MCP Configuration](../ai/mcp/configuration.md).
 
