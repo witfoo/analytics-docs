@@ -16,20 +16,22 @@ For the asset side of disconnected support (self-hosted fonts, bundled country b
 | Threat-intelligence refresh | **Partial**: customer-hosted TAXII only |
 | Time synchronization | **Not supported**: no product mechanism |
 | Certificate revocation (CRL/OCSP) | **Not checked** |
-| License issuance, verification, renewal | **Not supported** |
+| License issuance, verification, renewal | **Partial**: an offline bundle command exists, but the 2.5.12 build carries no signing key for it (see [Commissioning an appliance](#commissioning-an-appliance)) |
 | Local AI model acquisition and update | **Not supported** |
-| Support-bundle export without upload | **Not supported** |
+| Support-bundle export without upload | **Partial**: only on a node whose `node.json` holds no license key (see [Support bundles](#support-bundles)) |
 | MCP relay (optional, off by default) | **Not available**: needs one outbound HTTPS connection |
 | `offline_mode` in the Analytics and Console services | **Not honored**: they can still call WitFoo hosts; see [What offline mode does not cover](#what-offline-mode-does-not-cover) |
 
 ## Commissioning an appliance
 
-!!! warning "Commissioning inside an air gap needs a signed license bundle"
+!!! danger "On a stock WFA 2.5.12, an air-gapped site cannot commission an appliance by itself"
     The interactive `wfa configure` wizard requires a successful call to `licensing.witfoo.com` before it will write `node.json`. The organization identity comes from that response. The licensing address is a fixed value with no override. Registry credentials do not come from the response: WFA derives them from the license key when it pulls images, unless you provide your own registry.
 
-    For an enclave, `sudo wfa configure --license-file <bundle>` activates from a WitFoo-signed offline license bundle with no network call. It verifies the signature, refuses an expired bundle, writes `node.json` with `offline_mode` set to true, and saves the bundle as `/witfoo/configs/license-bundle.json`. It takes the role and network fields from an existing `node.json`, so run `wfa configure` first or seed the file. This page does not describe how a bundle is requested or renewed: raise both with WitFoo before purchase.
+    `wfa configure --license-file <bundle>` exists for enclaves: it verifies a signed offline license bundle with no network call, refuses an expired one, and updates an existing `node.json` with `offline_mode` set to true. But the 2.5.12 build does not carry WitFoo's offline-signing key, so it refuses every bundle ("no trusted offline signing key") until a release embeds one. Do not plan around it. It also does not create a `node.json` from nothing: it only updates one that was written by a connected commissioning or supplied by WitFoo support.
 
-An appliance that cannot be given a bundle must be commissioned while it still has connectivity, and moved afterwards. What happens at license renewal inside the enclave is not addressed here.
+If you need to run inside an enclave, contact WitFoo before purchase. Until a release embeds the signing key, an appliance has to be commissioned while it still has connectivity and moved afterwards. What happens at license renewal inside the enclave is not addressed here.
+
+## Runtime with zero egress
 
 Once commissioned, the platform runs disconnected. Ingestion, parsing, deduplication, the graph, work units, reporting and compliance scoring are all local. The UI ships its own fonts and country boundary data, requests no map tiles by default and makes no CDN calls. Scheduled PDF reports render offline.
 
@@ -92,7 +94,7 @@ Inference with a local model is supported (see [Runtime with zero egress](#runti
 
 A node that holds a license key keeps nothing when the upload fails, and `offline_mode` does not change that. To keep a bundle from a node that cannot reach `intel.witfoo.com`, run `wfa support` on a node whose `node.json` holds no license key. Otherwise collect diagnostics manually: container logs, `/witfoo/status/report.json`, and the WFA journal.
 
-On an appliance with a very large `/var/log`, files that would exceed the 500 MB budget are left out and listed in `COLLECTION-MANIFEST.txt`, so the bundle can be incomplete in exactly the situation that most needs it.
+On an appliance with a very large `/var/log`, files that would exceed the `/var/log` budget (128 MiB before compression in WFA 2.5.12, with the last 16 MiB of any one file) are left out and listed in `COLLECTION-MANIFEST.txt`, so the bundle can be incomplete in exactly the situation that most needs it.
 
 ## The MCP relay
 
@@ -167,7 +169,7 @@ The bundle under `deploy/compose` is not managed by WFA, so the WFA calls above 
 
 ### What WFA passes to Analytics
 
-Whatever the mode, WFA gives the ingestion, graph-processor, incident-engine, api, dispatcher, reverse-proxy and UI containers `WF_LICENSE` when `node.json` holds a license, and gives the incident-engine container `WF_INTEL_API_URL=https://intel.witfoo.com`, a fixed value that no `node.json` field feeds. Those two settings are what the calls above read.
+Whatever the mode, WFA gives the ingestion, graph-processor, incident-engine, api, dispatcher, reverse-proxy and UI containers `WF_LICENSE` when `node.json` holds a license, and gives the incident-engine container `WF_INTEL_API_URL=https://intel.witfoo.com`, a fixed value that no `node.json` field feeds. Those two settings are what the calls above read. On a node commissioned from an offline license bundle, WFA also gives the incident-engine and api containers `WF_LICENSE_FILE`, the path of the saved bundle, which the license client reads in place of the network check.
 
 The MCP relay is separate and is covered in [The MCP relay](#the-mcp-relay).
 
@@ -199,7 +201,7 @@ Allow both hosts, or neither: allowing only the registry leaves the node's attac
 
 ## What to ask before deploying into an enclave
 
-1. Can WitFoo give you a signed license bundle for `wfa configure --license-file`, or can the appliance be commissioned while connected and moved afterwards? If neither, [commissioning](#commissioning-an-appliance) is a blocker.
+1. Can the appliance be commissioned while connected, and moved afterwards? On a stock WFA 2.5.12 an enclave cannot commission itself (the offline bundle command has no signing key to check against). If not, [commissioning](#commissioning-an-appliance) is a blocker.
 2. What is the license renewal term, and what is the agreed behavior at renewal inside the gap?
 3. Does your enclave supply NTP, and is the drift policy documented on your side?
 4. Do you require a signed software-transfer chain? If so, [container image transfer](#container-images) does not meet it today.

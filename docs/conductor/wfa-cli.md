@@ -32,6 +32,8 @@ After you confirm, the wizard writes `node.json` with mode `0600`, starts `wfad`
 sudo wfa configure
 ```
 
+`sudo wfa configure --license-file <bundle>` verifies a signed offline license bundle and updates an existing `node.json`; the 2.5.12 build carries no WitFoo signing key for it, so it refuses every bundle (see [Air-Gap and Offline Mode](../deployment/air-gap.md#commissioning-an-appliance)).
+
 Re-running `wfa configure` keeps the MCP settings in `node.json` and your staff-jobs choice, but not `trusted_proxies`. See [WFA Configure Wizard](../getting-started/wfa-configure.md).
 
 ## `wfa fetch`
@@ -243,7 +245,7 @@ Generates a comprehensive support bundle with 19 diagnostic categories:
 
 Output: `support-{org_id}-{timestamp}.zip`
 
-The bundle uploads to WitFoo Intel (`intel.witfoo.com`) with the appliance's license key. Without a license, the pack is built but not uploaded, and it is removed with the command's temporary directory when the command ends. Support packs mask the MCP relay's handle and credential.
+The bundle uploads to WitFoo Intel (`intel.witfoo.com`) with the appliance's license key. Without a license key in `node.json`, the pack is built but not uploaded, and a copy is saved in the directory you ran the command from. Support packs mask the MCP relay's handle and credential.
 
 ```bash
 sudo wfa support
@@ -307,7 +309,7 @@ sudo wfa images --load
     3. On the air-gapped node: `sudo wfa images --load`
     4. Start services: `sudo wfa start`
 
-    The archive must come from a connected node of the same role. With offline mode on, WFA does not pull the virus scanner image (`clamav/clamav:1.4`) from Docker Hub, so the image has to be in this archive or already in the local Docker image store.
+    The archive must come from a connected node of the same role, and in WFA 2.5.12 `sudo wfa images --load` is the only thing that loads it: the service does not load the archive by itself at start. With offline mode on, WFA does not pull the virus scanner image (`clamav/clamav:1.4`) from Docker Hub, so the image has to be in this archive or already in the local Docker image store.
 
 ## `wfa start`
 

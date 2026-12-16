@@ -59,7 +59,7 @@ When a node has no virus scanner, or scanning is turned off, the Health page sho
 !!! warning "Known limitations"
     - **Virus scanner outages.** If the virus scanner stops and the incident engine restarts while it is stopped, the node can be treated as having no virus scanner. Attachments, including ones waiting for a scan, are then served marked "not scanned" until the scanner is back. The Health page warns while scanning is off. Keep the virus scanner running.
     - **An interrupted upload.** If the connection drops at the moment an upload is being completed, the upload can stay unfinished for up to 24 hours. Upload the file again.
-    - **Air-gapped appliances.** The virus scanner image is not mirrored through WitFoo's registry. On an appliance in offline mode, load it from `/witfoo/images/<role>-images.tar` (see [Updating an air-gapped appliance](../../deployment/update-rollback.md#air-gapped-appliances)). The scanner downloads its virus signatures itself, and offline mode does not stop that.
+    - **Air-gapped appliances.** The virus scanner image is not mirrored through WitFoo's registry. On an appliance in offline mode, load it with `sudo wfa images --load` from `/witfoo/images/<role>-images.tar` (see [Updating an air-gapped appliance](../../deployment/update-rollback.md#air-gapped-appliances)). The scanner downloads its virus signatures itself, and offline mode does not stop that.
 
 ## Auto-Refresh
 
