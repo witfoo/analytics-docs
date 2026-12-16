@@ -24,9 +24,6 @@ message.
 !!! warning "The direct route has not been run against a live tenant"
     The direct export has been checked against sample data and tests, not against a live Google SecOps tenant, and Google's parsers may read only part of some record shapes. Check a first batch in SecOps before you depend on it.
 
-!!! warning "The direct route has not been run against a live tenant"
-    The direct export has been checked against sample data and tests, not against a live Google SecOps tenant, and Google's parsers may read only part of some record shapes. Check a first batch in SecOps before you depend on it.
-
 | | |
 |---|---|
 | **Category** | SIEM |
@@ -53,7 +50,7 @@ calls only, to `<region>-chronicle.googleapis.com` and to Google's OAuth service
 | Mode | What it sends | Parsing in SecOps |
 |------|---------------|-------------------|
 | **Raw original logs** (default, supported) | Each source's original log line, under the SecOps log type that matches the artifact's stream | Google's own parsers turn the line into UDM. No WitFoo parser is needed in SecOps |
-| **WitFoo Artifact JSON** | The WitFoo Artifact JSON, under one custom log type (the **Default Log Type**) | SecOps parses it only with a custom parser for WitFoo Artifact JSON, which you must write or adapt. WitFoo does not ship a parser for this mode |
+| **WitFoo Artifact JSON** | The WitFoo Artifact JSON, under one custom log type (the **Default Log Type**) | SecOps parses it only with a custom parser for WitFoo Artifact JSON. The direct export does not install one; the same JSON through Bindplane uses WitFoo's [`witfoo_artifact.conf`](downloads/witfoo_artifact.conf){ download="witfoo_artifact.conf" }, which you can adapt |
 
 ### What You Need
 

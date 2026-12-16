@@ -83,7 +83,7 @@ Browser --> Reverse Proxy (443/8081) --> API (8080) --> Incident Engine (8082)
 
 ### Distributed Architecture
 
-For larger deployments, separate data nodes (Cassandra) from processing nodes (application services). Run one incident engine for each organization and Data cluster.
+For larger deployments, separate data nodes (Cassandra) from processing nodes (application services). Run one incident engine for each Data cluster; it serves every organization on that cluster.
 
 ```text
 Processing Node                    Data Node(s)

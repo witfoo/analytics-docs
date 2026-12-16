@@ -74,7 +74,7 @@ Counts the failing and the total checks of one framework, by control, using the 
 }
 ```
 
-For CIS Controls, only checks labelled CSC8 or CIS-Controls are matched to a control. The checks of the CIS platform benchmarks (for example CIS-M365 or CIS-AWS) number their sections differently and are not.
+For CIS Controls, only checks labeled CSC8 or CIS-Controls are matched to a control. The checks of the CIS platform benchmarks (for example CIS-M365 or CIS-AWS) number their sections differently and are not.
 
 ---
 

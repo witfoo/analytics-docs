@@ -6,18 +6,21 @@ tags:
 
 # Darktrace
 
-Collects threat detection data from Darktrace, including model breaches,
-AI Analyst incidents, and network anomaly detections from Darktrace's
-self-learning AI platform.
+Collects threat detection data from Darktrace: model breaches and network
+anomaly detections from Darktrace's self-learning AI platform, and, when you
+turn the option on, Cyber AI Analyst incidents.
 
 | | |
 |---|---|
 | **Category** | Network Security |
 | **Connector Name** | `signal-client.darktrace` |
 | **Auth Method** | HMAC Token (Public + Private) |
-| **Polling Interval** | 5 min (breaches, AI Analyst), 30 min (devices); built in, not configurable |
+| **Polling Interval** | 5 min (breaches, Cyber AI Analyst incidents when enabled), 30 min (devices); built in, not configurable |
 | **Multi-Instance** | Yes |
 | **Vendor Docs** | [Darktrace API Documentation](https://customerportal.darktrace.com/product-guides/main/api-overview) |
+
+!!! note "New in 1.2.2, not yet run against live data"
+    The Cyber AI Analyst option, the forward-once rule and the Darktrace parser was built from the vendor's published API documentation and has not been run against a live tenant or appliance. Check the first cycle's artifacts before you depend on it.
 
 ## Prerequisites
 
@@ -52,6 +55,7 @@ self-learning AI platform.
     | **Host** | `<appliance-address>` | Darktrace appliance URL or IP |
     | **Public Token** | `<your-public-token>` | Public API token from step 1 |
     | **Private Token** | `<your-private-token>` | Private API token from step 1 |
+    | **Collect Cyber AI Analyst incidents** | off by default | Tick the box to collect Cyber AI Analyst incidents as well as model breaches. Without it the connector collects model breaches and the device summary only, and no error tells you that AI Analyst incidents are missing |
 
 5. Toggle **Enabled** to on
 6. Click **Save**
@@ -67,19 +71,7 @@ After saving, verify the integration is working:
 
 1. **Check connection status** — The integration tile should show a green
    status indicator within 1–2 polling cycles
-2. **Check Signal Client logs**:
-
-    ```bash
-    docker logs signal-client-svc --tail=50 | grep "darktrace"
-    ```
-
-    Look for successful poll messages:
-
-    ```text
-    [INFO] darktrace: fetched <N> model breaches
-    ```
-
-3. **Check artifacts in Analytics** — Navigate to WitFoo Analytics
+2. **Check artifacts in Analytics** — Navigate to WitFoo Analytics
    **Signals → Search** and search for artifacts from this source
 
 ### Detection Types Collected
@@ -87,12 +79,12 @@ After saving, verify the integration is working:
 | Type | Description |
 |------|-------------|
 | Model Breaches | Rule-based anomaly detections |
-| AI Analyst Incidents | AI-correlated security narratives |
+| Cyber AI Analyst Incidents | AI-correlated security narratives. Collected only when **Collect Cyber AI Analyst incidents** is ticked |
 
 ### How the Records Are Read
 
-A **Darktrace** parser (stream `darktrace`) reads model breaches and Cyber AI
-Analyst incidents. A critical or suspicious breach becomes an
+A **Darktrace** parser (stream `darktrace`) reads model breaches and, when you
+have ticked **Collect Cyber AI Analyst incidents**, Cyber AI Analyst incidents. A critical or suspicious breach becomes an
 intrusion-detection event. A compliance or informational one becomes a
 network-monitoring event. A breach or incident with no category is read as a
 detection when its score is 0.5 or more (every Cyber AI Analyst incident counts

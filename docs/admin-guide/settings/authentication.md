@@ -37,8 +37,8 @@ SAML 2.0 single sign-on integration for enterprise identity providers.
 !!! note "Stricter assertion checks in 1.2.1"
     From 1.2.1, SAML sign-in to Analytics, Conductor and Console validates assertions more strictly. If SAML sign-in fails after the upgrade, check that your identity provider sends complete, standards-conformant assertions.
 
-!!! note "Nesting limit in 1.2.2"
-    From 1.2.2 the XML library behind SAML sign-in limits how deeply a document may be nested, so a very deeply nested SAML document can be refused where it was accepted before. If SAML sign-in fails after the upgrade, check the assertion your identity provider sends.
+!!! note "Nesting limit"
+    SAML sign-in refuses a very deeply nested XML document. 1.2.2 updates the XML library behind it, which now caps nesting depth when it reads a document and escapes special characters more strictly when it writes one. If SAML sign-in fails after the upgrade, check the assertion your identity provider sends.
 
 ### Core Settings
 

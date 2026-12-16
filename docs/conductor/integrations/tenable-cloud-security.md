@@ -18,6 +18,9 @@ Exposure, with a service account secret.
 | **Polling Interval** | 15 min; built in, not configurable |
 | **Multi-Instance** | Yes (up to 5) |
 
+!!! note "New in 1.2.2, not yet run against live data"
+    This connector was built from the vendor's published API documentation and has not been run against a live tenant or appliance. Check the first cycle's artifacts before you depend on it.
+
 ## Prerequisites
 
 - [ ] A Tenable Cloud Security (Tenable One Cloud Exposure) tenant and a
@@ -62,8 +65,8 @@ Each finding becomes one artifact on the `tenable_cspm` stream.
     every open finding again.
 
 !!! note "A very large tenant takes several cycles"
-    A tenant with more than 100,000 open findings is read in pages that resume
-    from where the last cycle stopped, so the first full read takes several
+    A tenant with more than 100,000 open findings is read in pages that are
+    meant to resume from where the last cycle stopped, so the first full read takes several
     15-minute cycles. After three failed cycles in a row the position is
     dropped and the read starts again.
 

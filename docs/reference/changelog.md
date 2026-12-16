@@ -18,7 +18,7 @@ Maintenance and security release that follows 1.2.1. Compliance scores can chang
 ### Reports
 
 - **Compliance scoring** — a product earns control credit only for what its own events show, so scores on nine frameworks can fall. A framework nothing could be measured for reads "not evaluated" instead of a failing 0%; the WitFoo Readiness Score keeps its number and says so.
-- **Controls met** — a control counts as met only when its coverage is above 75%, on the Compliance page, in the MCP connector, in Top Control Gaps and in the AI assistant.
+- **Controls met** — a control counts as met only when its coverage is above 75%, on the Compliance page, in the MCP connector, in Top Control Gaps, in AI Analysis and for AI clients connected through MCP.
 - **Failing audit checks** — the Compliance page shows "Failing audit checks: N" beside each control, and `GET /v1/audit/findings/summary` returns `by_control`. They are not part of a control's status or the framework score.
 - **CMMC Level 2** reads the same controls met as NIST 800-171.
 - **Auditor** — the Microsoft 365 password-expiry check (CIS 1.3.1) is no longer inverted: it passes only when every verified domain has passwords that never expire.
@@ -27,12 +27,12 @@ Maintenance and security release that follows 1.2.1. Compliance scores can chang
 
 ### Graph processor and incident engine
 
-- **No database round trip for every artifact** — the incident engine remembers recently seen artifacts in memory (10 minutes of the stream) and reads the database only when an artifact matches a rule. In WitFoo's test lab it kept pace at 1,000 artifacts a second where 1.2.1 fell behind. See [The incident engine's duplicate guard](upgrade-1.2.2.md#the-incident-engines-duplicate-guard) and the known limitations.
+- **No database round trip for every artifact** — the incident engine remembers recently seen artifacts in memory (10 minutes of the stream) and reads the database only when an artifact matches a rule. See [The incident engine's duplicate guard](upgrade-1.2.2.md#the-incident-engines-duplicate-guard) and the known limitations.
 - **Observation 13 ("No Data Transfer")** no longer matches every node, and the "and" in a node observation's criteria is kept and evaluated.
 
 ### Conductor and Console
 
-- **Console 1.11.0: Node Configuration** sends only the fields you set, after a confirmation; the Operational Settings tile is removed; Recent Config Changes says what a push did; the Branch list offers stable, beta, staging, lab and main, with a warning for the last three. See [Console node settings](upgrade-1.2.2.md#console-node-settings).
+- **Console 1.11.0: Node Configuration** sends only the fields you set, after a confirmation; the Operational Settings tile is removed; Recent Config Changes says what a push did; the Branch list offers stable, beta, staging, lab and main. See [Console node settings](upgrade-1.2.2.md#console-node-settings).
 - **Google Security Operations (SecOps) exporter** — a new Conductor exporter that imports artifacts directly into Google SecOps. Off until you add it. See [Google SecOps exporter](upgrade-1.2.2.md#google-secops-exporter).
 - **New and changed sources** — Darktrace (new parser; each model breach forwarded once), Windows DNS Server (new parser), Tenable (opt-in vulnerability findings; new Tenable Cloud Security connector) and Cloudflare (Logpush field names, audit entries in `cloudflare_audit`).
 - **Microsoft Graph** — risky users are pulled hourly instead of every poll, and Entra users and devices daily instead of hourly; the users pull selects more attributes.
@@ -45,7 +45,7 @@ Maintenance and security release that follows 1.2.1. Compliance scores can chang
 ### Security
 
 - **Go 1.26.12** — every Go service is built with it, clearing five published standard-library advisories.
-- **SAML sign-in libraries updated** — the XML and signature libraries behind SAML sign-in are updated; a very deeply nested SAML document can now be refused.
+- **SAML sign-in libraries updated** — the XML and signature libraries behind SAML sign-in are updated; the XML library now caps nesting depth on read and escapes more strictly on write; a very deeply nested SAML document is refused.
 
 ### Dependencies
 

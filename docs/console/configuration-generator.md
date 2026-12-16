@@ -381,7 +381,7 @@ Once `wfa fetch` completes:
     
     - **Audit Trail:** Enable Console audit logging to track all configuration generations. Review logs periodically for unauthorized access attempts.
     
-    - **Air-Gapped Networks:** For disconnected deployments, use the `wfa configure` command instead of `wfa fetch`. Configuration Generator requires HTTPS connectivity to the Console. See [Air-Gap and Offline Mode](../deployment/air-gap.md). See [Air-Gap and Offline Mode](../deployment/air-gap.md).
+    - **Air-Gapped Networks:** For disconnected deployments, use the `wfa configure` command instead of `wfa fetch`. Configuration Generator requires HTTPS connectivity to the Console. See [Air-Gap and Offline Mode](../deployment/air-gap.md).
 
 ## Troubleshooting
 

@@ -45,7 +45,7 @@ threats.
     - **Description**: `WitFoo Conductor`
     - **Expires**: 24 months (recommended)
 7. Copy the **Value** (client secret) — it is only shown once
-8. Navigate to **API permissions** → **Add a permission** → **Microsoft Graph** → **Application permissions**, and add the following **ten** application permissions (all read-only):
+8. Navigate to **API permissions** → **Add a permission** → **Microsoft Graph** → **Application permissions**, and add the following **nine** application permissions (all read-only):
 
     | Permission | Unlocks |
     |------------|---------|
@@ -55,7 +55,6 @@ threats.
     | `IdentityRiskEvent.Read.All` | Identity Protection risk detections |
     | `IdentityRiskyUser.Read.All` | Identity Protection risky users |
     | `SecurityEvents.Read.All` | Microsoft Secure Score |
-    | `SignInIdentifier.Read.All` | User Identifiers |
     | `DeviceManagementManagedDevices.Read.All` | Intune managed-device & detected-app inventory (CSC8 2/4) |
     | `User.Read.All` | Entra ID user-account inventory (CSC8 5) |
     | `Device.Read.All` | Entra ID registered/joined device inventory |
@@ -119,7 +118,7 @@ After saving, verify the integration is working:
 
 ### Data Collection Details
 
-Each polling cycle, the connector pulls **twelve** Microsoft Graph v1.0 endpoints.
+Each polling cycle, the connector pulls **eleven** Microsoft Graph v1.0 endpoints.
 Every endpoint is collected independently: if your tenant is not licensed or
 permissioned for one, only that endpoint is skipped (and reported as unavailable)
 — the rest keep flowing. Five endpoints are *snapshots*: the full list is re-pulled
@@ -136,7 +135,6 @@ re-pulled daily.
 | Risk detections | `/identityProtection/riskDetections` | Identity Protection risk events | `IdentityRiskEvent.Read.All` | Entra ID **P2** |
 | Risky users *(snapshot, hourly)* | `/identityProtection/riskyUsers` | Identity Protection risky users | `IdentityRiskyUser.Read.All` | Entra ID **P2** |
 | Secure Score | `/security/secureScores` | Microsoft Secure Score posture | `SecurityEvents.Read.All` | Microsoft 365 / Defender |
-| User Identifiers | `/users` | Identifier-related fields | `SignInIdentifier.Read.All` | Entra ID (any) / Microsoft 365 E5 |
 | Managed devices *(snapshot, hourly)* | `/deviceManagement/managedDevices` | Intune device inventory + compliance state | `DeviceManagementManagedDevices.Read.All` | Microsoft Intune |
 | Detected apps *(snapshot, hourly)* | `/deviceManagement/detectedApps` | Intune installed-software inventory | `DeviceManagementManagedDevices.Read.All` | Microsoft Intune |
 | Entra users *(snapshot, daily)* | `/users` | User-account inventory (enabled, last sign-in) | `User.Read.All` (+ `AuditLog.Read.All`) | Entra ID (P1/P2 for sign-in activity) |
@@ -166,7 +164,7 @@ The records are filed under these streams:
 |---------|--------|
 | Entra sign-in logs | `microsoft_entra_id` |
 | Entra users and devices | `microsoft_entra_inventory` (parser **Microsoft Entra Inventory**) |
-| Identity Protection risky users and risk detections | `microsoft_entra_id_protection` (when the **Microsoft Entra ID Protection** parser is enabled on the Processors page) |
+| Identity Protection risky users and risk detections | `microsoft_entra_id_protection` (the parser is built in and on by default) |
 
 Before 1.2.2, users and devices shared `microsoft_entra_id` with the sign-ins,
 and Identity Protection records were filed as `generic_log`. A filter or exporter
@@ -195,8 +193,8 @@ Pagination is handled automatically via `@odata.nextLink` response links.
 
 ### Required API Permissions
 
-Grant these **ten** Microsoft Graph **application** permissions (admin-consented)
-for full coverage of all twelve checks. `*.Read.All` is read-only and
+Grant these **nine** Microsoft Graph **application** permissions (admin-consented)
+for full coverage of all eleven checks. `*.Read.All` is read-only and
 least-privilege, so the `*.ReadWrite.All` variants are never required.
 
 | Permission | Type | Unlocks |
@@ -207,12 +205,11 @@ least-privilege, so the `*.ReadWrite.All` variants are never required.
 | `IdentityRiskEvent.Read.All` | Application | Risk detections |
 | `IdentityRiskyUser.Read.All` | Application | Risky users |
 | `SecurityEvents.Read.All` | Application | Secure Score |
-| `SignInIdentifier.Read.All` | Application | User Identifiers |
 | `DeviceManagementManagedDevices.Read.All` | Application | Managed devices **and** detected apps (Intune inventory) |
 | `User.Read.All` | Application | Entra ID user-account inventory |
 | `Device.Read.All` | Application | Entra ID registered/joined device inventory |
 
-All ten require **admin consent**, and Microsoft does not apply a permission
+All nine require **admin consent**, and Microsoft does not apply a permission
 change until an administrator re-consents.
 
 !!! info "License-gated checks are expected, not errors"

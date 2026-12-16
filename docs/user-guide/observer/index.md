@@ -28,7 +28,7 @@ graph TD
     WC --> WU1[Work Unit: Triage]
     WC --> WU2[Work Unit: Investigation]
     WC --> WU3[Work Unit: Remediation]
-    WU2 --> O[Observations adjust suspicion]
+    WU2 --> O[Record Observations]
     WU2 --> MO[Match/Create MO Definition]
 ```
 

@@ -108,7 +108,7 @@ Ports exposed: `9042` (CQL), `7000` (inter-node communication).
 
 ## Processing Node
 
-Runs all application services except Cassandra, connecting to external data nodes for storage. Run one incident engine for each organization and Data cluster: its duplicate guard is held in its own memory, so two incident engines would not see each other's artifacts.
+Runs all application services except Cassandra, connecting to external data nodes for storage. Run one incident engine for each Data cluster, serving every organization on that cluster: its duplicate guard is held in its own memory, so two incident engines would not see each other's artifacts.
 
 ```bash
 DATA_NODE_HOSTS=10.0.1.10:9042,10.0.1.11:9042 \

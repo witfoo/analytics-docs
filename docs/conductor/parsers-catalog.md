@@ -73,7 +73,7 @@ WitFoo Conductor includes the log parsers listed in the [Integration Catalog](..
 | `dhclient` | DHCP client |
 | `infoblox` | Infoblox DDI |
 | `windows_dhcp_server` | Windows DHCP Server |
-| `windows_dns` | Windows DNS Server Analytical and Audit events (NXLog JSON or XML) and the DNS debug log. Logs must reach the appliance by an existing input (syslog, NXLog or a file); this is a parser only |
+| `windows_dns` | Windows DNS Server Analytical and Audit events (NXLog JSON or XML) and the DNS debug log. New in 1.2.2: the event roles come from Microsoft's published event names, not from a live capture, and raw Windows Event XML is recognized but yields no fields. Logs must reach the appliance by an existing input (syslog, NXLog or a file); this is a parser only |
 
 ### Cloud and SaaS
 

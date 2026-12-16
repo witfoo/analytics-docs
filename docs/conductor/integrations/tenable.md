@@ -22,6 +22,9 @@ cloud posture findings, see [Tenable Cloud Security](tenable-cloud-security.md).
 | **Multi-Instance** | Yes |
 | **Vendor Docs** | [Tenable.io API Documentation](https://developer.tenable.com/reference/navigate) |
 
+!!! note "New in 1.2.2, not yet run against live data"
+    The vulnerability findings option was built from the vendor's published API documentation and has not been run against a live tenant or appliance. Check the first cycle's artifacts before you depend on it.
+
 ## Prerequisites
 
 !!! note "Vendor Requirements"
@@ -68,19 +71,7 @@ After saving, verify the integration is working:
 
 1. **Check connection status** — The integration tile should show a green
    status indicator within 1–2 polling cycles
-2. **Check Signal Client logs**:
-
-    ```bash
-    docker logs signal-client-svc --tail=50 | grep "tenable"
-    ```
-
-    Look for successful poll messages:
-
-    ```text
-    [INFO] tenable: fetched <N> assets
-    ```
-
-3. **Check artifacts in Analytics** — Navigate to the WitFoo Analytics
+2. **Check artifacts in Analytics** — Navigate to the WitFoo Analytics
    **Signals → Search** page and search for artifacts from this source
 
 !!! tip "First Poll Timing"
@@ -102,7 +93,10 @@ you tick the option.
 !!! note "A heavy export on the Tenable side"
     A vulnerability export is a heavy job in Tenable. One export that is still
     running after 45 minutes is abandoned and asked for again from the same
-    position.
+    position. Chunks of that export that were already forwarded are sent
+    again. An export that finishes with a failed chunk is not detected, so the
+    findings in that chunk are missing until Tenable reports them as changed
+    again.
 
 !!! warning "A restart sends findings again"
     The export position is kept in memory only. After a restart of the

@@ -271,7 +271,7 @@ sudo wfa certs --accept-peer <host:port>
 
 ## `wfa images`
 
-Offline container image management for air-gapped deployments. See [Air-Gap and Offline Mode](../deployment/air-gap.md) for what offline mode does and does not cover. See [Air-Gap and Offline Mode](../deployment/air-gap.md) for what offline mode does and does not cover.
+Offline container image management for air-gapped deployments. See [Air-Gap and Offline Mode](../deployment/air-gap.md) for what offline mode does and does not cover.
 
 List required images and their local availability:
 

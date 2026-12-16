@@ -18,6 +18,9 @@ with a scoped API token.
 | **Multi-Instance** | Yes (up to 5) |
 | **Vendor Docs** | [Create API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) |
 
+!!! note "New in 1.2.2, not yet run against live data"
+    The audit stream, the Logpush-style field names and the lookback behavior was built from the vendor's published API documentation and has not been run against a live tenant or appliance. Check the first cycle's artifacts before you depend on it.
+
 ## Prerequisites
 
 !!! note "Vendor Requirements"
@@ -101,8 +104,8 @@ After saving, verify the integration is working:
     logs do (for example `ActorEmail`, `ActorIPAddress`, `AuditLogID`,
     `ClientIP`, `RayID` and `ClientRequestPath`), instead of the nested and
     camelCase names of the APIs it reads. A record that an exporter sends raw
-    therefore reads to a SIEM's Cloudflare parser as if Cloudflare had pushed
-    it. A Signal Search filter or exporter predicate that matches audit entries
+    is meant to read to a SIEM's Cloudflare parser as if Cloudflare had pushed
+    it; that has not been tested against any SIEM's parser. A Signal Search filter or exporter predicate that matches audit entries
     by the stream `cloudflare`, or anything that reads the old raw field names of
     a stored message, stops matching new records. Records already stored keep
     their old stream and field names.
