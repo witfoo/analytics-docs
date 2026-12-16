@@ -40,7 +40,7 @@ The broker ports (client port 4223, leaf port 4443, maximum data 1024 MB) and th
 
 ## Step 1: License Configuration
 
-A WitFoo license is required to pull container images and activate services. The organization ID and organization name are assigned from the license; the wizard does not ask for them.
+A WitFoo license is required to pull container images and activate services. The wizard checks it with `licensing.witfoo.com`; `wfa configure --license-file <bundle>` is the offline alternative, but WFA 2.5.12 carries no WitFoo signing key and refuses every bundle (see [Air-Gap and Offline Mode](../deployment/air-gap.md#commissioning-an-appliance)). The organization ID and organization name are assigned from the license; the wizard does not ask for them.
 
 **Every deployment**, cloud marketplace instances (AWS, Azure, Google Cloud) included, shows this menu:
 

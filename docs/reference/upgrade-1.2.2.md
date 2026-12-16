@@ -112,7 +112,7 @@ An exporter created on a pre-release build keeps its saved map, with one update 
 
 - **Records queued at the upgrade** keep the stream they were parsed under for a short time.
 - **Dependencies.** Every Go service is built with Go 1.26.12, and the libraries behind HTTP handling and SAML sign-in are updated. The updated XML library caps nesting depth when it reads a document and escapes special characters more strictly when it writes one; a very deeply nested SAML document is refused. An MCP OAuth client whose identifier's host is an internationalized name with a label over 256 characters is now refused.
-- **Air-gap and offline mode.** The air-gap guide lists what offline mode does not cover; the virus scanner image is not mirrored through WitFoo's registry: load it from `/witfoo/images/<role>-images.tar`.
+- **Air-gap and offline mode.** The air-gap guide lists what offline mode does not cover; the virus scanner image is not mirrored through WitFoo's registry: load it with `sudo wfa images --load` from `/witfoo/images/<role>-images.tar`.
 
 ## Rollback to 1.2.1
 

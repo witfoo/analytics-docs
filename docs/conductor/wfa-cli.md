@@ -32,7 +32,7 @@ After you confirm, the wizard writes `node.json` with mode `0600`, starts `wfad`
 sudo wfa configure
 ```
 
-`sudo wfa configure --license-file <bundle>` verifies a signed offline license bundle and updates an existing `node.json`; the 2.5.12 build carries no WitFoo signing key for it, so it refuses every bundle (see [Air-Gap and Offline Mode](../deployment/air-gap.md#commissioning-an-appliance)).
+`sudo wfa configure --license-file <bundle>` verifies a signed offline license bundle and merges its organization, product, tier and `offline_mode` into `node.json` (the role and network fields must already be there); the 2.5.12 build carries no WitFoo signing key for it, so it refuses every bundle (see [Air-Gap and Offline Mode](../deployment/air-gap.md#commissioning-an-appliance)).
 
 Re-running `wfa configure` keeps the MCP settings in `node.json` and your staff-jobs choice, but not `trusted_proxies`. See [WFA Configure Wizard](../getting-started/wfa-configure.md).
 
@@ -231,7 +231,7 @@ Generates a comprehensive support bundle with 19 diagnostic categories:
 | Disk Usage | Filesystem utilization |
 | Hosts File | `/etc/hosts` contents |
 | Users | System user list |
-| Var Log | Regular files under `/var/log` (500 MB limit); what was left out is listed in `COLLECTION-MANIFEST.txt` |
+| Var Log | Regular files under `/var/log` (128 MiB limit before compression, the last 16 MiB of any one file); what was left out is listed in `COLLECTION-MANIFEST.txt` |
 | Node Config | `/witfoo/configs/node.json`, with credentials masked |
 | Cassandra | nodetool (describecluster, ring, info, status, tablestats), CQL schema |
 | Netstat | Network connections |
