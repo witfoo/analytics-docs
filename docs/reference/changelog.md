@@ -32,7 +32,7 @@ Maintenance and security release that follows 1.2.1. Compliance scores can chang
 
 ### Conductor and Console
 
-- **Console 1.11.0: Node Configuration** sends only the fields you set, after a confirmation; the Operational Settings tile is removed; Recent Config Changes says what a push did; the Branch list offers stable, beta, staging, lab and main. See [Console node settings](upgrade-1.2.2.md#console-node-settings).
+- **Console 1.11.0: Node Configuration** sends only the fields you set, after a confirmation; the Operational Settings tile is removed; Recent Config Changes says what a push did; the Branch list offers stable, beta, staging, lab and main, with a warning for lab and staging. See [Console node settings](upgrade-1.2.2.md#console-node-settings).
 - **Google Security Operations (SecOps) exporter** — a new Conductor exporter that imports artifacts directly into Google SecOps. Off until you add it. See [Google SecOps exporter](upgrade-1.2.2.md#google-secops-exporter).
 - **New and changed sources** — Darktrace (new parser; each model breach forwarded once), Windows DNS Server (new parser), Tenable (opt-in vulnerability findings; new Tenable Cloud Security connector) and Cloudflare (Logpush field names, audit entries in `cloudflare_audit`).
 - **Microsoft Graph** — risky users are pulled hourly instead of every poll, and Entra users and devices daily instead of hourly; the users pull selects more attributes.
