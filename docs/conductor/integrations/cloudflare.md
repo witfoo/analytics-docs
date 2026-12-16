@@ -19,7 +19,7 @@ with a scoped API token.
 | **Vendor Docs** | [Create API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) |
 
 !!! note "New in 1.2.2, not yet run against live data"
-    The audit stream, the Logpush-style field names and the lookback behavior were built from the vendor's published API documentation and has not been run against a live tenant or appliance. Check the first cycle's artifacts before you depend on it.
+    The audit stream, the Logpush-style field names and the lookback behavior were built from the vendor's published API documentation and have not been run against a live tenant or appliance. Check the first cycle's artifacts before you depend on it.
 
 ## Prerequisites
 

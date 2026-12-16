@@ -97,7 +97,7 @@ Processing Node                    Data Node(s)
 ```
 
 !!! note "One Processing node per Data cluster"
-    One Analytics Processing node per organization and Data cluster is supported in 1.2.0.
+    One Analytics Processing node for each Data cluster is supported in 1.2.0; it serves every organization on that cluster.
 
 ## Service Overview
 

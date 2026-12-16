@@ -88,7 +88,7 @@ WitFoo Conductor includes the log parsers listed in the [Integration Catalog](..
 | `crowdstrike_falcon` | CrowdStrike Falcon |
 | `microsoft_defender` | Microsoft Defender |
 | `microsoft_entra_inventory` | Microsoft Entra ID user and device inventory (via signal-client) |
-| `darktrace` | Darktrace model breaches and Cyber AI Analyst incidents (via signal-client) |
+| `darktrace` | Darktrace model breaches and, when the connector's option is ticked, Cyber AI Analyst incidents (via signal-client) |
 | `tenable_cspm` | Tenable Cloud Security findings (via signal-client) |
 | `zscaler_nss` | Zscaler NSS |
 | `netskope` | Netskope (via signal-client) |

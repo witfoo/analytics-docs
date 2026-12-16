@@ -171,7 +171,7 @@ This catalog is generated from the registries of release 1.2.2 itself and lists 
 | CrowdStrike Falcon | `crowdstrikefalcon` | CrowdStrike Falcon logs |
 | Cups LPD | `cupslpd` | Cups LPD logs |
 | Custom Artifact | `custom_artifact` | Custom Artifact logs |
-| Darktrace | `darktrace` | Darktrace Threat Visualizer model breaches and Cyber AI Analyst incident events (API pull records) |
+| Darktrace | `darktrace` | Darktrace Threat Visualizer model breaches and, when the connector's option is ticked, Cyber AI Analyst incident events (API pull records) |
 | Datto Network Manager Audit | `datto_network_manager_audit` | Datto Network Manager Audit logs |
 | DBus | `dbusdaemon` | DBus logs |
 | Dell PowerConnect | `dellpowerconnect` | Dell PowerConnect logs |

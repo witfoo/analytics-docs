@@ -19,16 +19,14 @@ Observations are rules that raise or lower a work unit's suspicion score. Each o
 
 1. Navigate to **Observer** > **Work Observations**.
 2. Click **Create Observation**.
-3. Use the **Guided form** or the **JSON editor**, then click **Create**. Enter the suspicion impact as a fraction (-1.0 to 1.0), not as a percentage. The form's own label and hint ("Suspicion Impact (%)" and "Percentage to adjust suspicion score (-100 to +100)") are wrong in 1.2.2: ignore them. Typing 25 is refused with `400`.
+3. Fill in the **Guided form**, then click **Create**. (The **JSON editor** tab does not save what you type in 1.2.2: only the Guided form's fields are sent.) Enter the suspicion impact as a fraction (-1.0 to 1.0), not as a percentage. The form's own label and hint ("Suspicion Impact (%)" and "Percentage to adjust suspicion score (-100 to +100)") are wrong in 1.2.2: ignore them. Typing 25 is refused with `400`.
 
 Each row has buttons to view an observation's details, edit it and delete it.
 
 The guided form holds one condition. When you save an observation with the guided form, its `and` conditions are dropped.
 
-!!! warning "Use the JSON editor for any operator except `contains`"
-    The guided form's operator list (for example `equals`, `greater_than`, `in`, `exists`) holds names the engine does not read, and it sends the value as text, which the engine reads as 0 in a numeric comparison. An observation saved with the guided form therefore matches only with `contains`. For any other operator, use the JSON editor and write the operator names listed in the table above, with a number as a number. The form is not changed in 1.2.2.
-
-    An edit saved from the JSON editor does not send the Work Definitions, so it clears the observation's Work Definitions scope and the observation applies to all of them. Set the scope again afterwards.
+!!! warning "The Guided form works only for `contains` conditions"
+    The Guided form's operator list (for example `equals`, `greater_than`, `in`, `exists`) holds names the engine does not read, and it sends the value as text, which the engine reads as 0 in a numeric comparison. An observation saved with the Guided form therefore matches only with `contains`. For any other operator, create or change the observation through the API (`POST` or `PUT /api/v1/observations`, which needs `observations:write`) or an MCP client, with the operator names listed in the table above and a number as a number. See the [Observations API](../../api/endpoints/observations.md). The form is not changed in 1.2.2.
 
 ## How an Observation Matches
 
@@ -37,7 +35,7 @@ The guided form holds one condition. When you save an observation with the guide
 - Observation 13 (No Data Transfer) used to match every node, so it lowered the suspicion score of every new work unit. It no longer matches, so some new work units score higher than they would have before. Work units that were analyzed before the upgrade keep the score they had; analyzing them again does not remove it.
 
 !!! note "Observation 4 on an appliance installed before 1.2.2"
-    The built-in observation 4 (Likely Misconfigured) keeps an `and` that nothing evaluates, so saving it through the JSON editor or the API is refused until you remove the `and`. Remove the `and` in the JSON editor (the guided form would leave the observation matching nothing, as described above), or replace the observation through the API or an MCP client with a body that has no `and`. A new install seeds it without the `and`, with the description "Incident of 2 or fewer nodes (likely false positive)". Turning it on or off with the status switch is not affected.
+    The built-in observation 4 (Likely Misconfigured) keeps an `and` that nothing evaluates, so a `PUT` or an MCP `update_observation` that sends it whole is refused until you remove the `and`. Fix it with `PUT /api/v1/observations/:id` and a body whose `criteria` has no `and` and a numeric `value`. Do not edit it with the Guided form: the form would leave it matching nothing, as described above. A new install seeds it without the `and`, with the description "Incident of 2 or fewer nodes (likely false positive)". Turning it on or off with the status switch is not affected.
 
 ## Search
 
