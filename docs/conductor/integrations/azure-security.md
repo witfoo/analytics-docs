@@ -64,8 +64,9 @@ threats.
         User **sign-in activity** (`signInActivity` on `/users`) additionally requires
         **Entra ID P1/P2** plus `AuditLog.Read.All`. The optional
         `DeviceManagementConfiguration.Read.All` unlocks Intune compliance/configuration
-        policy detail for control 4. These inventory pulls are snapshots on an hourly
-        cadence and **auto-disable** if the tenant lacks the license/permission — the rest
+        policy detail for control 4. These inventory pulls are snapshots (the Intune
+        inventories hourly, the Entra user and device inventories daily) and
+        **auto-disable** if the tenant lacks the license/permission — the rest
         keep flowing.
 
 9. Click **Grant admin consent for your tenant** and confirm every row shows **Granted**. Application permissions require admin consent, and any later change requires re-consent.
@@ -121,8 +122,10 @@ After saving, verify the integration is working:
 Each polling cycle, the connector pulls **twelve** Microsoft Graph v1.0 endpoints.
 Every endpoint is collected independently: if your tenant is not licensed or
 permissioned for one, only that endpoint is skipped (and reported as unavailable)
-— the rest keep flowing. The four **inventory** endpoints are *snapshots* (the full
-list is re-pulled on an hourly cadence, not every cycle).
+— the rest keep flowing. Five endpoints are *snapshots*: the full list is re-pulled
+on a schedule, not every cycle. Risky users and the two Intune inventories (managed
+devices and detected apps) are re-pulled hourly. Entra users and Entra devices are
+re-pulled daily.
 
 | Check | Graph endpoint | Data | Required permission | License |
 |-------|----------------|------|---------------------|---------|
@@ -131,13 +134,44 @@ list is re-pulled on an hourly cadence, not every cycle).
 | Sign-in logs | `/auditLogs/signIns` | Entra ID interactive sign-ins | `AuditLog.Read.All` | Entra ID **P1** or **P2** |
 | Directory audits | `/auditLogs/directoryAudits` | Entra ID directory change audit | `AuditLog.Read.All` | Entra ID (any; P1/P2 for 30-day retention) |
 | Risk detections | `/identityProtection/riskDetections` | Identity Protection risk events | `IdentityRiskEvent.Read.All` | Entra ID **P2** |
-| Risky users | `/identityProtection/riskyUsers` | Identity Protection risky users | `IdentityRiskyUser.Read.All` | Entra ID **P2** |
+| Risky users *(snapshot, hourly)* | `/identityProtection/riskyUsers` | Identity Protection risky users | `IdentityRiskyUser.Read.All` | Entra ID **P2** |
 | Secure Score | `/security/secureScores` | Microsoft Secure Score posture | `SecurityEvents.Read.All` | Microsoft 365 / Defender |
 | User Identifiers | `/users` | Identifier-related fields | `SignInIdentifier.Read.All` | Entra ID (any) / Microsoft 365 E5 |
-| Managed devices *(snapshot)* | `/deviceManagement/managedDevices` | Intune device inventory + compliance state | `DeviceManagementManagedDevices.Read.All` | Microsoft Intune |
-| Detected apps *(snapshot)* | `/deviceManagement/detectedApps` | Intune installed-software inventory | `DeviceManagementManagedDevices.Read.All` | Microsoft Intune |
-| Entra users *(snapshot)* | `/users` | User-account inventory (enabled, last sign-in) | `User.Read.All` (+ `AuditLog.Read.All`) | Entra ID (P1/P2 for sign-in activity) |
-| Entra devices *(snapshot)* | `/devices` | Registered/joined device inventory | `Device.Read.All` | Entra ID |
+| Managed devices *(snapshot, hourly)* | `/deviceManagement/managedDevices` | Intune device inventory + compliance state | `DeviceManagementManagedDevices.Read.All` | Microsoft Intune |
+| Detected apps *(snapshot, hourly)* | `/deviceManagement/detectedApps` | Intune installed-software inventory | `DeviceManagementManagedDevices.Read.All` | Microsoft Intune |
+| Entra users *(snapshot, daily)* | `/users` | User-account inventory (enabled, last sign-in) | `User.Read.All` (+ `AuditLog.Read.All`) | Entra ID (P1/P2 for sign-in activity) |
+| Entra devices *(snapshot, daily)* | `/devices` | Registered/joined device inventory | `Device.Read.All` | Entra ID |
+
+!!! note "How late a snapshot can be"
+    Risky users is a full snapshot that holds every user ever flagged, so it is
+    pulled hourly. A user who is remediated, or newly risky, can show up to an
+    hour late in it. The risk detections are incremental and stay the timely
+    signal. A change to the Entra directory can show up to a day late.
+
+#### Entra Users and Streams
+
+From 1.2.2 the Entra users pull selects the attributes that Google SecOps'
+directory-context parser reads (name, mail, job title, department, employee ID,
+location, phone, licenses, on-premises identifiers and more) and each user's
+manager, about 30 fields in all. Each user record is larger, but the pull runs once
+a day. If Graph
+rejects the wider request with HTTP 400, the pull retries once with the earlier,
+narrower set, so the inventory is kept. A failure for another reason, such as a
+missing permission, is not retried. The new attributes can need extra Graph
+application permissions or licenses, and a tenant that is refused falls back to the narrow set on each daily pull, after a 400 on the first page.
+
+The records are filed under these streams:
+
+| Records | Stream |
+|---------|--------|
+| Entra sign-in logs | `microsoft_entra_id` |
+| Entra users and devices | `microsoft_entra_inventory` (parser **Microsoft Entra Inventory**) |
+| Identity Protection risky users and risk detections | `microsoft_entra_id_protection` (when the **Microsoft Entra ID Protection** parser is enabled on the Processors page) |
+
+Before 1.2.2, users and devices shared `microsoft_entra_id` with the sign-ins,
+and Identity Protection records were filed as `generic_log`. A filter or exporter
+predicate written for the old stream names stops matching new records. Records
+already stored keep their old stream.
 
 #### V2 Alert Evidence Types
 

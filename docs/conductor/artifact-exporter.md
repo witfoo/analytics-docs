@@ -80,6 +80,23 @@ Exports artifacts as syslog messages over UDP, TCP or TLS (RFC 5425). Up to 1.2.
 
 Over TCP and TLS the exporter reconnects when the connection drops and holds up to the queue size of messages until the receiver is back. TLS is always version 1.2 or later and always verifies the receiver's certificate. Syslog over TCP and TLS has no acknowledgement from the receiver, so messages sent in the moments before a receiver restarts or crashes can be lost. See [Exporter Configuration](ui/exporters.md#syslog-udp-tcp-tls) for every field, the receiver settings and a Google SecOps forwarding how-to.
 
+### Google Security Operations (SecOps)
+
+Imports artifacts directly into Google SecOps (formerly Chronicle) through the Chronicle API (`logs:import`), with no Bindplane agent, syslog relay or forwarder. In its default raw mode it sends each source's original log line under the SecOps log type mapped to the artifact's stream. Artifact mode sends the WitFoo Artifact JSON under one custom log type.
+
+| Setting | Description |
+|---------|-------------|
+| Region | SecOps instance region, for example `us`, `eu` or `australia-southeast1` |
+| Project ID | Google Cloud project linked to the SecOps instance |
+| Instance ID | SecOps customer ID (a UUID) |
+| Service Account JSON | A key whose account holds `chronicle.logs.import` |
+| Mode | Raw (default) or artifact |
+| Log Type Map | Raw mode: one `stream=LOG_TYPE` line per stream, seeded with WitFoo's default map |
+| Default Log Type | Artifact mode: required. Raw mode: log type for unmapped streams, optional |
+| Batch Size, Flush Interval | Most logs per request (default 500) and longest wait for a partial batch in seconds (default 10) |
+
+See [Google SecOps (Chronicle)](exporters/google-secops.md) for the full form, the default log type map and how refusals are handled.
+
 ### Local FileSystem
 
 Writes artifacts to files on the local filesystem.

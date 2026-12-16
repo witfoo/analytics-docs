@@ -4,7 +4,7 @@ This page is a runbook for updating a WitFoo Appliance and for rolling it back i
 
 **A snapshot is the only rollback, and unless the appliance is in offline mode, it does not roll back the images on its own.** WFA has no command that returns an appliance to its earlier images or its earlier WFA version: see [`wfa update rollback` does not restore](#wfa-update-rollback-does-not-restore). Restoring a snapshot returns the appliance's data, configuration and WFA package, but unless the appliance is in offline mode, it takes its release channel's newest images again when it starts: see [After a restore, the appliance takes the newest images again](#after-a-restore-the-appliance-takes-the-newest-images-again). To roll back from new images and stay rolled back, contact WitFoo support before you restore.
 
-Read the upgrade page for the release you are moving to before you start. It lists the steps to take before and after the upgrade: [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md), and, from 1.1.x, also [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md).
+Read the upgrade page for the release you are moving to before you start. It lists the steps to take before and after the upgrade: [Upgrading to 1.2.2](../reference/upgrade-1.2.2.md), and, from 1.2.0, also [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md); from 1.1.x, also [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md).
 
 ## How an appliance receives updates
 
@@ -106,6 +106,10 @@ Current WFA releases cannot apply an offline update package (`wfa update apply`)
 
 To bring new images to an appliance in offline mode, save them on a connected appliance of the same role and release channel and load them on the air-gapped one, as described under [`wfa images`](../conductor/wfa-cli.md#wfa-images) in the WFA CLI Reference. Then run `sudo wfa restart`, so that the containers start on the loaded images.
 
+The optional virus scanner image (`clamav/clamav:1.4`) is not mirrored through WitFoo's registry. On an appliance in offline mode, WFA does not pull it: it looks for it, like every image of the node's role, in the local Docker image store, and loads any that are missing from `/witfoo/images/<role>-images.tar`, the archive that `wfa images --save` writes on a connected appliance of the same role. If that archive is absent, or an image is still missing after loading it, WFA reports an error that names the archive or the missing images, and no container of the node starts. The scanner container downloads its virus signatures itself, from `database.clamav.net`, and offline mode does not stop that download.
+
+Offline mode is read only by WFA's node agent. It does not stop the Analytics and Console services from calling out when the appliance has a route. See [Air-Gap and Offline Mode](air-gap.md#what-offline-mode-does-not-cover).
+
 ## 3. Check the appliance
 
 Connect to the appliance and run:
@@ -129,7 +133,7 @@ Then sign in to the web interface and check that:
 
 Compare the image IDs with the ones you wrote down in step 1. A container whose ID differs now runs a new image.
 
-Finally, take the steps that Upgrading to 1.2.1 lists under [After you upgrade](../reference/upgrade-1.2.1.md#after-you-upgrade). If you upgraded from 1.1.x, also take the steps in [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md) that apply to your appliance, such as running `sudo wfa restart` once the images are 1.2.0.
+Finally, take the steps that Upgrading to 1.2.2 lists under [After you upgrade](../reference/upgrade-1.2.2.md#after-you-upgrade) (and, from 1.2.0, those in [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md#after-you-upgrade)). If you upgraded from 1.1.x, also take the steps in [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md) that apply to your appliance, such as running `sudo wfa restart` once the images are 1.2.0.
 
 If the appliance is not healthy after 15 minutes, decide whether to roll back. If you are not sure, open a ticket from the [WitFoo help center](https://witfoo.zendesk.com/hc/en-us/requests/new) or email <support@witfoo.com> before you restore anything, and include the output of `sudo wfa status`.
 

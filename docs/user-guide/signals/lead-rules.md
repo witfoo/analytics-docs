@@ -90,6 +90,10 @@ When an artifact is ingested:
 
 Multiple rules can match the same artifact. In this case, the artifact carries all matching lead tags and the highest matched severity applies.
 
+### Repeat copies of an artifact
+
+The incident engine does not make an artifact's leads a second time when it receives another copy. It remembers recently seen artifacts in its own memory, for 10 minutes of the message stream, and the memory starts empty after every restart. A copy that arrives later than that, after a restart or once the memory has dropped the artifact, can make the artifact's leads again, and so can a rule that you disable and later enable. Artifacts with no time identifier are not checked for repeats. Run one incident engine for each organization and Data cluster: two engines do not see each other's artifacts.
+
 ## Best Practices
 
 - **Name rules clearly** -- Use names that describe the threat or behavior being detected, such as "Lateral Movement via RDP" or "DNS Tunneling Indicators"

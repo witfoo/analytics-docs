@@ -1,6 +1,6 @@
 # Environment Variables
 
-Reference for the WitFoo Analytics 1.2.1 environment variables that an operator sets.
+Reference for the WitFoo Analytics 1.2.2 environment variables that an operator sets.
 
 On a WFA-managed appliance, WFA builds each container's environment, and you change behaviour through `node.json` (see [WFA node.json keys](#wfa-nodejson-keys) below). The variables on this page are set directly only on Docker Compose and standalone stacks, in the root `.env` file of the checkout (`docker/.env` is a link to it) or in the shell you run `docker compose` from.
 
@@ -117,6 +117,8 @@ With a memory budget set, the receiver lowers its connection caps from it: 1,024
 | `GRAPH_NODE_TOUCH_SECONDS` | graph-processor | `60` | How long, in seconds, the graph processor serves the client, server and user nodes of artifacts from one resolution of each. A whole number from 0 to 3600 (a larger one is lowered to 3600); `0` turns the cache off, as before 1.2.1. A node's "last observed" time can be up to this many seconds old. |
 | `GRAPH_NODE_PORTS_TRIM` | graph-processor | `enabled` | The one-time service-port trim of 1.2.1, which cuts each asset's stored service-port list to at most 64. `off` postpones it; remove the setting and the trim resumes where it stopped. |
 | `DISRUPTION_SKIP_SETTLED` | incident-engine | `true` | The disruption check leaves alone incidents whose leads cannot have changed since the last check. `false` checks every incident in full every time. Compose only; a WFA appliance runs the default. |
+| `ARTIFACT_DEDUP_WINDOW` | incident-engine | `10m` | How much of the artifact stream the incident engine's in-memory duplicate record covers, a Go duration. A malformed or non-positive value keeps the default and logs one warning. For WitFoo support: no compose file or WFA role sets it |
+| `ARTIFACT_DEDUP_CAPACITY` | incident-engine | `262144` | How many lead-producing artifacts the duplicate record remembers (about 35 MB when full). A value above 4,194,304 is held to that and logs one warning; a malformed or non-positive value keeps the default. For WitFoo support: no compose file or WFA role sets it |
 | `RESPONDER_QUEUE_BUDGET_MB` | responder-engine | `128` | Memory, in MiB, that requests waiting for a responder worker may hold together (1 to 4,096). A request that finds no room gets `503` with `Retry-After: 1`. |
 | `CASSANDRA_BROADCAST_RPC_ADDRESS` | cassandra | (unset) | The address Cassandra advertises to clients. An IPv6-only analytics Cassandra container needs it: without it the container refuses to start. |
 

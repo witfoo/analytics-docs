@@ -1,6 +1,6 @@
 # Observer
 
-The Observer module tracks analyst work and captures institutional knowledge about security operations. It provides structured workflows for documenting investigations, defining threat patterns, and recording observations.
+The Observer module tracks analyst work and captures institutional knowledge about security operations. It provides structured workflows for documenting investigations, defining threat patterns, and adjusting suspicion with observations.
 
 ## Components
 
@@ -18,7 +18,7 @@ Modus operandi (MO) definitions describe known attack patterns and threat behavi
 
 ### [Observations](observations.md)
 
-Freeform notes and findings recorded during investigations. Observations capture context that doesn't fit into structured fields — analyst insights, external research, and contextual notes.
+Rules that raise or lower a work unit's suspicion score when their criteria match a node, an edge or the work unit. WitFoo ships a set of observations, and you can add your own.
 
 ## Workflow
 
@@ -28,19 +28,22 @@ graph TD
     WC --> WU1[Work Unit: Triage]
     WC --> WU2[Work Unit: Investigation]
     WC --> WU3[Work Unit: Remediation]
-    WU2 --> O[Record Observations]
+    WU2 --> O[Observations adjust suspicion]
     WU2 --> MO[Match/Create MO Definition]
 ```
 
 1. An incident triggers a new **work collection**
 2. Analysts create **work units** for each investigation step
-3. During investigation, analysts record **observations** and match to known **MO definitions**
+3. During analysis, **observations** adjust the suspicion score, and analysts match the work unit to known **MO definitions**
 4. Work collection aggregates total effort for reporting
 
 ## Permissions
 
 | Action | Required Permission |
 | --- | --- |
-| View observer data | `observer:read` |
-| Create/edit work items | `observer:write` |
-| Manage MO definitions | `observer:manage` |
+| View observations | `observations:read` |
+| Create or edit observations | `observations:write` |
+| Delete observations | `observations:delete` |
+| All observation actions | `observations:manage` |
+| Work Definitions | `work_definitions:*` |
+| Work collections | `collections:read` and `collections:write` |

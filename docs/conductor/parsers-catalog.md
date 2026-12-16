@@ -73,6 +73,7 @@ WitFoo Conductor includes the log parsers listed in the [Integration Catalog](..
 | `dhclient` | DHCP client |
 | `infoblox` | Infoblox DDI |
 | `windows_dhcp_server` | Windows DHCP Server |
+| `windows_dns` | Windows DNS Server Analytical and Audit events (NXLog JSON or XML) and the DNS debug log. Logs must reach the appliance by an existing input (syslog, NXLog or a file); this is a parser only |
 
 ### Cloud and SaaS
 
@@ -86,6 +87,9 @@ WitFoo Conductor includes the log parsers listed in the [Integration Catalog](..
 | `akamai_json` | Akamai security events |
 | `crowdstrike_falcon` | CrowdStrike Falcon |
 | `microsoft_defender` | Microsoft Defender |
+| `microsoft_entra_inventory` | Microsoft Entra ID user and device inventory (via signal-client) |
+| `darktrace` | Darktrace model breaches and Cyber AI Analyst incidents (via signal-client) |
+| `tenable_cspm` | Tenable Cloud Security findings (via signal-client) |
 | `zscaler_nss` | Zscaler NSS |
 | `netskope` | Netskope (via signal-client) |
 
@@ -137,6 +141,8 @@ WitFoo Conductor includes the log parsers listed in the [Integration Catalog](..
 | `unifi_security_gateway` | Ubiquiti USG |
 | `vmware_esxi` | VMware ESXi |
 | `vmware_vcenter` | VMware vCenter |
+| `vmwarensxdavim` | VMware NSX ops agent (nsxdavim) on ESXi transport nodes. Error lines are classified as degraded service and the rest as management messages |
+| `vmwareesxisnutil` | VMware ESXi DPU/SmartNIC utility library (snutil_pylib). Error lines are classified as degraded service and the rest as management messages |
 | `f5_apmd` | F5 BIG-IP APM |
 | `f5_asm` | F5 BIG-IP ASM |
 | `haproxy` | HAProxy |
@@ -173,6 +179,10 @@ WitFoo Conductor includes the log parsers listed in the [Integration Catalog](..
 | `fail2ban_filter` | Fail2ban filter |
 | `linux_audit` | Linux audit subsystem |
 | `ntpd` | NTP daemon |
+
+## Original Log in the Message
+
+For Microsoft Entra ID Protection, Microsoft Entra Directory Audit, Microsoft Defender Incident, Winlogbeat ECS, VMware addvob, VMware applmgmt, apt-daily and the two VMware parsers above, the artifact's `message` is the log as received. See [The Artifact's Message](signal-parser.md#the-artifacts-message).
 
 ## Parser Naming Convention
 

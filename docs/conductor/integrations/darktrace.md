@@ -89,6 +89,27 @@ After saving, verify the integration is working:
 | Model Breaches | Rule-based anomaly detections |
 | AI Analyst Incidents | AI-correlated security narratives |
 
+### How the Records Are Read
+
+A **Darktrace** parser (stream `darktrace`) reads model breaches and Cyber AI
+Analyst incidents. A critical or suspicious breach becomes an
+intrusion-detection event. A compliance or informational one becomes a
+network-monitoring event. A breach or incident with no category is read as a
+detection when its score is 0.5 or more (every Cyber AI Analyst incident counts
+as one). Make sure the parser is enabled on the **Processors** page. The
+30-minute device summary records are not claimed by a parser.
+
+The connector forwards each model breach once. It remembers the highest breach
+it has sent and sends only newer ones. Before 1.2.2 it re-sent the latest 100
+breaches on every five-minute poll.
+
+!!! note "Limits of the forward-once rule"
+    The mark is kept in memory only. After a restart of the connector's
+    service, and after you save the connector's settings, the first poll sends
+    the latest 100 breaches again. A breach that Darktrace updates after it was
+    forwarded is not sent again. More than 100 new breaches in one five-minute
+    poll are not all seen.
+
 ## Troubleshooting
 
 ### Authentication Failed (401)

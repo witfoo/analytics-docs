@@ -37,6 +37,9 @@ SAML 2.0 single sign-on integration for enterprise identity providers.
 !!! note "Stricter assertion checks in 1.2.1"
     From 1.2.1, SAML sign-in to Analytics, Conductor and Console validates assertions more strictly. If SAML sign-in fails after the upgrade, check that your identity provider sends complete, standards-conformant assertions.
 
+!!! note "Nesting limit in 1.2.2"
+    From 1.2.2 the XML library behind SAML sign-in limits how deeply a document may be nested, so a very deeply nested SAML document can be refused where it was accepted before. If SAML sign-in fails after the upgrade, check the assertion your identity provider sends.
+
 ### Core Settings
 
 | Setting | Description |
@@ -155,6 +158,7 @@ This fallback mechanism is implemented consistently across all three UI backends
 | **Invalid signature** | Certificate mismatch | Re-download IdP certificate; ensure no whitespace corruption in PEM |
 | **Attribute not found** | Missing attribute mapping | Verify IdP sends required attributes (email at minimum); check claim URIs |
 | **Clock skew** | Server time difference > 5 minutes | Synchronize NTP on both WitFoo and IdP servers |
+| **SAML response refused** | The response is a very deeply nested XML document, which the XML library behind SAML sign-in refuses | Ask the IdP administrator to send a response without extreme nesting |
 | **SP key pair mismatch** | Private key doesn't match certificate | Regenerate the key pair using the built-in generator |
 | **"SAML SSO is not configured properly. Contact your administrator."** | The login flow could not load an *enabled* SAML config for the appliance's organization. Most often: SAML is saved but disabled, the SP secret was overwritten by the redaction placeholder on a re-save, or the appliance predates the org-aware SSO-login resolution | Confirm SAML is **enabled** (auth mode `saml` or `mixed_saml`) and saved; re-save **without re-typing the secrets** (the `***REDACTED***` placeholder is preserved server-side); run the diagnostic at the bottom of the Authentication page; ensure the appliance is on a build with org-aware SSO login (see the note below) |
 | **Conductor SSO wizard "Invalid request body" at Test Connection** | A freshly-built wizard config sent empty server-managed timestamps (`created_at`/`updated_at`) the backend could not parse | Update conductor to a build where the SAML config tolerates empty timestamps, then re-run the wizard |

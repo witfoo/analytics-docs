@@ -37,8 +37,8 @@ Each report section supports CSV export. Click the **Download** button to export
 | Action | Required Permission |
 | --- | --- |
 | View reports | `reports:read` |
-| Export reports | `reports:write` |
-| Configure settings | `reports:manage` |
+| Export reports | `reports:export` |
+| Generate reports on demand | `reports:generate` |
 
 ## Menus and Scheduled Delivery
 

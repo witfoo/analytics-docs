@@ -1,53 +1,44 @@
 # Observations
 
-Observations are freeform notes and findings recorded during security investigations. They capture analyst insights, external research, and contextual information that complements the structured data in work units and MO definitions.
+Observations are rules that raise or lower a work unit's suspicion score. Each one names criteria that are tested against the nodes, the edges or the whole of a work unit during analysis, and a suspicion impact that is applied when the criteria match. WitFoo ships a set of observations, and you can add your own. In the UI the page is called **Work Observations**.
 
 ## Observation Properties
 
 | Field | Description |
 | --- | --- |
-| **Title** | Brief summary of the observation |
-| **Content** | Detailed findings (supports markdown) |
-| **Author** | Analyst who recorded the observation |
-| **Related incident** | Associated incident (optional) |
-| **Related work unit** | Associated work unit (optional) |
-| **Tags** | Freeform labels for categorization |
-| **Timestamp** | When the observation was recorded |
+| **Name** | Brief name of the observation |
+| **Description** | What the observation detects |
+| **Category** | Pattern, Activity, Severity, Data, Threat or Attribution |
+| **Applies To** | Nodes, Edges or Incidents (work units): what the criteria are tested against |
+| **Criteria** | A field, an operator and a value. A node observation can also carry further conditions (`and`) that must all hold |
+| **Suspicion Impact (%)** | -100 to +100. A negative figure lowers the suspicion score of a work unit when the observation matches, a positive figure raises it |
+| **Work Definitions** | The Work Definitions the observation applies to, or all of them |
+| **Enabled** | The on/off switch in the **Status** column |
 
-## Creating Observations
+## Creating and Editing Observations
 
-1. Navigate to **Observer** > **Observations**
-2. Click **Create Observation**
-3. Enter a title and detailed content
-4. Optionally link to an incident or work unit
-5. Add relevant tags
-6. Click **Save**
+1. Navigate to **Observer** > **Work Observations**.
+2. Click **Create Observation**.
+3. Use the **Guided form** or the **JSON editor**, then click **Create**.
 
-Observations can also be created from the incident detail page or work unit detail page for quick contextual notes.
+Each row has buttons to view an observation's details, edit it and delete it.
 
-## Use Cases
+The guided form holds one condition. When you save an observation with the guided form, its `and` conditions are dropped; use the JSON editor to keep or change them.
 
-- **Investigation notes** — Document findings during incident analysis
-- **External intelligence** — Record relevant information from external sources
-- **Analyst handoff** — Leave context for the next shift or team member
-- **Lessons learned** — Post-incident notes for future reference
-- **Evidence documentation** — Capture screenshots, logs, or analysis results
+## How an Observation Matches
 
-## Search and Filter
+- The `and` conditions of a node observation are kept and evaluated, all of them. Only node observations evaluate `and`.
+- A condition on bytes transferred is not met for a node that has no byte data. A recorded 0 still matches. Nothing records a node's byte count yet, so observations 10 to 16, which all test it, match no node.
+- Observation 13 (No Data Transfer) used to match every node, so it lowered the suspicion score of every new work unit. It no longer matches, so some new work units score higher than they would have before. Work units that were analyzed before the upgrade keep the score they had; analyzing them again does not remove it.
 
-Search observations by:
+!!! note "Observation 4 on an appliance installed before 1.2.2"
+    The built-in observation 4 (Likely Misconfigured) keeps an `and` that nothing evaluates, so saving it through the JSON editor or the API is refused until you remove the `and`. Saving it with the guided form drops the `and`. A new install seeds it without the `and`, with the description "Incident of 2 or fewer nodes (likely false positive)". Turning it on or off is not affected.
 
-- Text content (full-text search)
-- Author
-- Tags
-- Date range
-- Associated incident or work unit
+## Search
+
+The search box above the table matches an observation's name, description and category.
 
 ## Relationship to Other Observer Components
 
-Observations complement the structured data in the Observer module:
-
-- **Work units** track what was done and how long it took
-- **Work collections** group related work
-- **MO definitions** describe known patterns
-- **Observations** capture everything else — the human context that makes investigations meaningful
+- **Work units** are the cases whose suspicion scores observations adjust
+- **Work Definitions** describe known patterns; an observation can be limited to some of them

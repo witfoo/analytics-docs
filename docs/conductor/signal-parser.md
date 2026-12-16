@@ -10,7 +10,7 @@ The parser uses a five-service internal architecture:
 2. **SerialParserPipeline** — Processes messages through parsers serially with early exit optimization. When a parser's fingerprint matches, parsing executes immediately and no further parsers are tested.
 3. **OutputPipeline** — Routes parsed artifacts to `artifacts.parsed` and unmatched messages to `artifacts.unknown`
 4. **SvcWatcher** — Orchestrates startup: waits for all parsers to initialize before allowing the InputPipeline to consume messages
-5. **249 Connector Services** — Configuration watchers that enable/disable individual parsers based on NATS KV state
+5. **Connector Services** — One configuration watcher for each parser, which enables or disables that parser based on NATS KV state
 
 ## Parser Registry and Fingerprinting
 
@@ -45,6 +45,10 @@ The SerialParserPipeline uses configurable worker pools for parallel processing:
 - **Per-message latency**: <2ms for optimized parsers
 - **Success rate**: 100% deterministic processing (zero message loss)
 - **Buffer sizes**: 20K event buffers for stable throughput
+
+## The Artifact's Message
+
+The artifact's `message` is the log as it was received. Exporters in raw mode send it as the original text. For Microsoft Entra ID Protection, Microsoft Entra Directory Audit, Microsoft Defender Incident, Winlogbeat ECS, VMware addvob, VMware applmgmt and apt-daily, the message used to be replaced by a field, a summary or the syslog body. From 1.2.2 it is the log as received for these parsers, and for the two VMware parsers for ESXi snutil and NSX davim. Artifacts parsed before the upgrade are not rewritten. Anything that searched or matched on the old text in `message`, such as a Signal Search free-text query, work-unit text or a predicate filter, sees the original log for new artifacts. Entra ID Protection's base64-wrapped form (the Conductor collector's envelope) is stored decoded.
 
 ## Unknown Message Handling
 

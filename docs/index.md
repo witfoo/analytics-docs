@@ -65,6 +65,7 @@ WitFoo Analytics ingests security artifacts from your infrastructure, correlates
 | [Getting Started](getting-started/index.md) | Installation, first login, and architecture overview |
 | [Admin Guide](admin-guide/index.md) | User management, roles, permissions, and system settings |
 | [API Reference](api/index.md) | REST API documentation for 150+ endpoints |
+| [What's New in 1.2.2](reference/upgrade-1.2.2.md) | Upgrade steps and changes in release 1.2.2; full history in the [Changelog](reference/changelog.md) |
 | [What's New in 1.2.1](reference/upgrade-1.2.1.md) | Upgrade steps and changes in release 1.2.1; full history in the [Changelog](reference/changelog.md) |
 | [AI & MCP](ai/index.md) | AI assistant configuration, and connecting AI clients over MCP with personal keys, app sign-in or the relay |
 | [Deployment](deployment/index.md) | Docker Compose, WFA, TLS, and monitoring setup |

@@ -25,7 +25,7 @@ graph TD
     end
 
     subgraph Export
-        AE[Artifact Exporter<br/>8 destinations]
+        AE[Artifact Exporter<br/>Multiple destinations]
     end
 
     SS --> RAW

@@ -24,6 +24,8 @@ The Search page is organized into several areas:
 
 Type a word into the search bar and press Enter. A word typed without a field name matches events whose message contains it, ignoring upper and lower case. A phrase with spaces is matched as one piece of text. The word must be at least three bytes long.
 
+For artifacts parsed by the Microsoft Entra ID Protection, Microsoft Entra Directory Audit, Microsoft Defender Incident, Winlogbeat ECS, VMware addvob, VMware applmgmt, apt-daily, VMware ESXi snutil and VMware NSX davim parsers, the message is the original log, so a word typed without a field name matches the original text. Artifacts parsed before 1.2.2 keep the message they were stored with.
+
 ### Field-Specific Search
 
 Narrow your query by targeting specific fields with an operator:

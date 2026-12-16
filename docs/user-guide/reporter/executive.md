@@ -25,13 +25,15 @@ The Executive Summary page leads with key figures and has no gauges.
 6. **Analyst Workload** — Per-analyst incident assignments and resolution metrics
 7. **Vulnerability Summary** — Host vulnerability scan results from graph node analysis
 
+A framework that was not evaluated (nothing in it could be measured from your data) is left out of the Compliance figure and trend, which show a dash and N/A instead of 0%. The WitFoo Readiness figure keeps its number. If the framework it is based on was not evaluated, a note on the page says that its compliance part counted as 0 because nothing was measured. That readiness figure is left out of the readiness trend, and the page shows no change against an earlier snapshot for it.
+
 FTE Ratio is FTE Needed ÷ FTE Budgeted × 100. Lower is better: at or below 100% means budgeted staff can cover the workload.
 
 Percentages are rounded as your browser formats numbers, so -15.45 shows as -15.5%.
 
 ## AI Analysis
 
-**AI Analysis** summarizes the page with your configured AI provider. It names the headline readiness figure the **WitFoo Readiness Score**, the same name the Compliance Readiness report uses.
+**AI Analysis** summarizes the page with your configured AI provider. It names the headline readiness figure the **WitFoo Readiness Score**, the same name the Compliance Readiness report uses. The summary says when the readiness figure's compliance part counted as 0 because nothing was measured, and report PDFs do the same.
 
 !!! note "Summaries from before 1.2.1"
     A summary generated before 1.2.1 keeps its earlier wording until you click **Refresh** on AI Analysis.

@@ -210,6 +210,7 @@ nav:
           - api/endpoints/saved-searches.md
           - api/endpoints/frameworks.md
           - api/endpoints/reports.md
+          - api/endpoints/auditor.md
           - api/endpoints/settings.md
           - api/endpoints/admin-users.md
           - api/endpoints/admin-roles.md
@@ -251,6 +252,7 @@ nav:
       - Monitoring: deployment/monitoring.md
       - TLS: deployment/tls.md
       - Catalyst Cloud: deployment/catalyst-cloud.md
+      - Air-Gap and Offline Mode: deployment/air-gap.md
       - AWS Backup and Restore: deployment/aws-backup-restore.md
       - Updating and Rolling Back: deployment/update-rollback.md
       - Where the Appliance Keeps Its Keys: deployment/appliance-keys.md
@@ -331,6 +333,7 @@ nav:
               - HTTP/HTTPS Monitor: conductor/integrations/http-poll.md
           - Vulnerability Management:
               - Tenable: conductor/integrations/tenable.md
+              - Tenable Cloud Security: conductor/integrations/tenable-cloud-security.md
               - Qualys: conductor/integrations/qualys.md
           - Common Troubleshooting: conductor/integrations/common-troubleshooting.md
       - Log Shippers (Beats):
@@ -381,6 +384,7 @@ nav:
       - Cassandra Schema: reference/cassandra-schema.md
       - Software License Agreement (U.S.A.): reference/eula-usa.md
       - Software License Agreement (New Zealand): reference/eula-nz.md
+      - Upgrading to 1.2.2: reference/upgrade-1.2.2.md
       - Upgrading to 1.2.1: reference/upgrade-1.2.1.md
       - Upgrading to 1.2.0: reference/upgrade-1.2.0.md
       - Privacy Policy: privacy.md

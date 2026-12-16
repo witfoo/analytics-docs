@@ -134,7 +134,7 @@ Available modules:
 | Module | Description |
 |--------|-------------|
 | **Search** | Signal search, graph exploration, and artifact investigation |
-| **Observer** | Real-time monitoring dashboards and alert management |
+| **Observer** | Work units, work collections, MO definitions and the observations that adjust suspicion scores |
 | **Reporter** | Compliance reports, executive summaries, and operational metrics |
 | **CyberGrid** | Threat intelligence sharing and IOC enrichment |
 | **Responder** | Incident response workflows and playbook automation |
@@ -203,7 +203,7 @@ Available frameworks include industry standards such as:
 - HIPAA
 - SOC 2
 
-Toggle each framework on or off, then select one as your **primary framework**. The primary framework determines the default compliance view in Reporter dashboards.
+Toggle each framework on or off, then select one as your **primary framework**. The primary framework determines the default compliance view in Reporter dashboards. It is also the framework behind the compliance part of the WitFoo Readiness Score. Choose a framework that can be measured from your data: if the primary framework has nothing to measure, that part counts as 0 and the report says so.
 
 ### Step 8: Authentication (Recommended)
 

@@ -89,10 +89,23 @@ After saving, verify the integration is working:
 
 ### Data Sources
 
-| Source | Data Type | Default Interval |
-|--------|-----------|-----------------|
-| Audit Logs v2 | Account audit events | 5 min |
-| Firewall events (`firewallEventsAdaptive`) | WAF and firewall events, per zone | 5 min |
+| Source | Data Type | Stream | Default Interval |
+|--------|-----------|--------|-----------------|
+| Audit Logs v2 | Account audit events | `cloudflare_audit` | 5 min |
+| Firewall events (`firewallEventsAdaptive`) | WAF and firewall events, per zone | `cloudflare` | 5 min |
+
+!!! note "Streams and field names changed in 1.2.2"
+    From 1.2.2, account audit entries are filed under the stream
+    `cloudflare_audit`. Before, they shared `cloudflare` with the firewall
+    events. The connector also names every field as Cloudflare's own Logpush
+    logs do (for example `ActorEmail`, `ActorIPAddress`, `AuditLogID`,
+    `ClientIP`, `RayID` and `ClientRequestPath`), instead of the nested and
+    camelCase names of the APIs it reads. A record that an exporter sends raw
+    therefore reads to a SIEM's Cloudflare parser as if Cloudflare had pushed
+    it. A Signal Search filter or exporter predicate that matches audit entries
+    by the stream `cloudflare`, or anything that reads the old raw field names of
+    a stored message, stops matching new records. Records already stored keep
+    their old stream and field names.
 
 !!! note "Zero Trust Gateway events are not collected"
     Every Gateway dataset Cloudflare documents for its GraphQL Analytics API
