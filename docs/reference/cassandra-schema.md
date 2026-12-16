@@ -37,7 +37,7 @@ AND durable_writes = true;
 | `work_units` | `org_id, work_unit_id` | Analyst work tasks |
 | `work_collections` | `org_id, collection_id` | Work groups |
 | `mo_definitions` | `org_id, mo_id` | MO patterns |
-| `observations` | `org_id, observation_id` | Observation rules that adjust suspicion scores |
+| `observations` | `org_id, observation_id` | Observation rules that record matches and adjust node suspicion |
 
 ## Health Tables
 

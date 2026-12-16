@@ -1,6 +1,6 @@
 # Observations
 
-An observation is a rule that raises or lowers a work unit's suspicion score. Its criteria are tested against the nodes, the edges or the whole of a work unit during analysis, and it has a suspicion step. A node or edge observation changes the score when it matches. A work unit observation, such as observation 4, records the match on the work unit and does not change the score. WitFoo ships a set of observations and you can add your own.
+An observation is a rule that raises or lowers a work unit's suspicion score. Its criteria are tested against the nodes, the edges or the whole of a work unit during analysis, and it has a suspicion step. A node observation changes the suspicion score of the matching nodes, and so of the work unit. An edge observation does so only for the vulnerable host rule (field `vulnerable_external_edge`, observation 103). A work unit observation, such as observation 4, records its match on the work unit and does not change the score. WitFoo ships a set of observations and you can add your own.
 
 ## Endpoints
 
@@ -41,7 +41,7 @@ The engine reads these `operator` values: `gt`, `gte`, `lt`, `lte`, `eq`, `ne` (
 A condition on `bytes_transferred` is not met for a node that has no byte data. A recorded 0 still matches. Nothing records a node's byte count yet, so observations 10 to 16, which all test it, match no node. Observation 13 (No Data Transfer) used to match every node and lower the suspicion score of every new work unit; it no longer does. Work units that were analyzed before the upgrade keep the score they had.
 
 !!! note "Observation 4 on an appliance installed before 1.2.2"
-    Observation 4 (Likely Misconfigured) is a work unit observation. On an appliance installed before 1.2.2 it still carries an `and` (`unique_sets` is 1 and `unique_products` is 1) that nothing evaluates, so a `PUT` or `POST` that sends it whole is refused until you remove the `and`. `GET` the observation, remove the `and` from `criteria`, and `PUT` the `data` object of the answer back (not the `success`/`message` wrapper): a `PUT` replaces the observation, so a field you leave out is reset (`enabled` to false, `suspicion_step` to 0, `applies_to_mo_ids` to all Work Definitions). Do not set `criteria_type` to `node` to get round it: the observation would stay enabled and match no node. Turning it on or off with `PATCH /v1/observations/:id/enabled` is not affected. A new install seeds observation 4 without the `and`.
+    Observation 4 (Likely Misconfigured) is a work unit observation. On an appliance installed before 1.2.2 it still carries an `and` (`unique_sets` is 1 and `unique_products` is 1) that nothing evaluates, so a `PUT` or `POST` that sends it whole is refused until you remove the `and`. `GET` the observation and, only if it shows an `and`, remove it from `criteria` and `PUT` the `data` object of the answer back (not the `success`/`message` wrapper): a `PUT` replaces the observation, so a field you leave out is reset (`enabled` to false, `suspicion_step` to 0, `applies_to_mo_ids` to all Work Definitions). Do not set `criteria_type` to `node` to get round it: the observation would stay enabled and match no node. Turning it on or off with `PATCH /v1/observations/:id/enabled` is not affected. A new install seeds observation 4 without the `and`.
 
 ---
 

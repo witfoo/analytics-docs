@@ -14,7 +14,7 @@ Explore the relationship graph built from correlated artifacts. Nodes represent 
 
 ### [Observer](observer/index.md)
 
-Track analyst work through work units, organize investigations into work collections, define modus operandi (MO) patterns, and manage the observations that adjust suspicion scores.
+Track analyst work through work units, organize investigations into work collections, define modus operandi (MO) patterns, and manage the observations that record matches and adjust node suspicion.
 
 ### [Reporter](reporter/index.md)
 

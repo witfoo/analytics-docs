@@ -134,7 +134,7 @@ Available modules:
 | Module | Description |
 |--------|-------------|
 | **Search** | Signal search, graph exploration, and artifact investigation |
-| **Observer** | Work units, work collections, MO definitions and the observations that adjust suspicion scores |
+| **Observer** | Work units, work collections, MO definitions and the observations that record matches and adjust node suspicion |
 | **Reporter** | Compliance reports, executive summaries, and operational metrics |
 | **CyberGrid** | Threat intelligence sharing and IOC enrichment |
 | **Responder** | Incident response workflows and playbook automation |

@@ -18,7 +18,7 @@ Modus operandi (MO) definitions describe known attack patterns and threat behavi
 
 ### [Observations](observations.md)
 
-Rules that raise or lower a work unit's suspicion score when their criteria match a node, an edge or the work unit. WitFoo ships a set of observations, and you can add your own.
+Rules that are tested against nodes, edges or the whole work unit. A node observation that matches raises or lowers the suspicion of the node, and so of the work unit; a work unit observation records a match on the work unit and does not change its score. WitFoo ships a set of observations, and you can add your own.
 
 ## Workflow
 
@@ -34,7 +34,7 @@ graph TD
 
 1. An incident triggers a new **work collection**
 2. Analysts create **work units** for each investigation step
-3. During analysis, **observations** adjust the suspicion score, and analysts match the work unit to known **MO definitions**
+3. During analysis, **observations** record matches and adjust the suspicion of the matching nodes, and analysts match the work unit to known **MO definitions**
 4. Work collection aggregates total effort for reporting
 
 ## Permissions

@@ -1,6 +1,6 @@
 # Observations
 
-Observations are rules that raise or lower a work unit's suspicion score. Each one names criteria that are tested against the nodes, the edges or the whole of a work unit during analysis, and a suspicion impact. A node or edge observation changes the score when it matches. A work unit observation, such as observation 4, records the match on the work unit and does not change the score. WitFoo ships a set of observations, and you can add your own. In the UI the page is called **Work Observations**.
+Observations are rules that raise or lower a work unit's suspicion score. Each one names criteria that are tested against the nodes, the edges or the whole of a work unit during analysis, and a suspicion impact. A node observation changes the suspicion score of the matching nodes, and so of the work unit. An edge observation does so only for the vulnerable host rule (field `vulnerable_external_edge`, observation 103). A work unit observation, such as observation 4, records its match on the work unit and does not change the score. WitFoo ships a set of observations, and you can add your own. In the UI the page is called **Work Observations**.
 
 ## Observation Properties
 
@@ -11,7 +11,7 @@ Observations are rules that raise or lower a work unit's suspicion score. Each o
 | **Category** | Pattern, Activity, Severity, Data, Threat or Attribution |
 | **Applies To** | Nodes, Edges or Incidents (work units): what the criteria are tested against |
 | **Criteria** | A field, an operator and a value. A node observation can also carry further conditions (`and`) that must all hold. The engine reads these operators: `gt`, `gte`, `lt`, `lte`, `eq`, `ne`, `contains`, `count_gt`, `count_gte`, `count_lt`, `count_lte`, `count_eq`, `not_empty` and `is_empty` (the symbols `>`, `>=`, `<`, `<=`, `=`, `==` and `!=` also work). Any other operator is never met |
-| **Suspicion Impact** (`suspicion_step`) | A fraction from -1.0 to 1.0, for example -0.25 or 0.5. A negative figure lowers the suspicion score when a node or edge observation matches, a positive figure raises it. A work unit observation records its match and does not change the score. Any figure outside that range is refused with `400` |
+| **Suspicion Impact** (`suspicion_step`) | A fraction from -1.0 to 1.0, for example -0.25 or 0.5. A negative figure lowers the suspicion score when a node observation (or the vulnerable host edge rule) matches, a positive figure raises it. A work unit observation records its match and does not change the score. Any figure outside that range is refused with `400` |
 | **Work Definitions** | The Work Definitions the observation applies to, or all of them |
 | **Enabled** | The on/off switch in the **Status** column |
 
@@ -35,7 +35,7 @@ The guided form holds one condition. When you save an observation with the guide
 - Observation 13 (No Data Transfer) used to match every node, so it lowered the suspicion score of every new work unit. It no longer matches, so some new work units score higher than they would have before. Work units that were analyzed before the upgrade keep the score they had; analyzing them again does not remove it.
 
 !!! note "Observation 4 on an appliance installed before 1.2.2"
-    The built-in observation 4 (Likely Misconfigured) keeps an `and` that nothing evaluates, so a `PUT` or an MCP `update_observation` that sends it whole is refused until you remove the `and`. Fix it with `PUT /api/v1/observations/:id`. A `PUT` replaces the whole observation, and a field you leave out is reset (`enabled` to false, `suspicion_step` to 0, the Work Definitions scope to all of them). So `GET` the observation first (send back the `data` object of the answer, not the wrapper around it), delete the `and` from `criteria`, keep every other field, and send the whole object back. A field you leave out, `description` and `criteria_type` included, is reset. The body below applies only if your `GET` shows `criteria_type` of `incident` with an `and`; if it shows no `and`, do not `PUT`. For a stock observation 4 the body is the one below (copy `applies_to_mo_ids` from the `GET` if yours is not empty):
+    The built-in observation 4 (Likely Misconfigured) keeps an `and` that nothing evaluates, so a `PUT` or an MCP `update_observation` that sends it whole is refused until you remove the `and`. Fix it with `PUT /api/v1/observations/:id`. A `PUT` replaces the whole observation, and a field you leave out (`description` and `criteria_type` included) is reset: `enabled` to false, `suspicion_step` to 0, the Work Definitions scope to all of them. So `GET` the observation first, send back the `data` object of the answer (not the wrapper around it), delete the `and` from `criteria`, keep every other field, and send the whole object back. Do this only if your `GET` shows `criteria_type` of `incident` with an `and`; if it shows no `and`, do not `PUT`. For a stock observation 4 the body is the one shown here (copy `applies_to_mo_ids` from the `GET` if yours is not empty):
 
     ```json
     {
