@@ -34,10 +34,10 @@ The guided form holds one condition. When you save an observation with the guide
 - A condition on bytes transferred is not met for a node that has no byte data. A recorded 0 still matches. Nothing records a node's byte count yet, so observations 10 to 16, which all test it, match no node.
 - Observation 13 (No Data Transfer) used to match every node, so it lowered the suspicion score of every new work unit. It no longer matches, so some new work units score higher than they would have before. Work units that were analyzed before the upgrade keep the score they had; analyzing them again does not remove it.
 
-!!! note "Observation 4 on an appliance installed before 1.2.2"
-    Some appliances hold a different observation 4, a node observation (`tags contains misconfigured`, no `and`); on those nothing needs changing.
+!!! note "Observation 4 (Likely Misconfigured)"
+    Which form of observation 4 an organization holds depends on how the organization was created. The default organization's seed holds the work unit form (`criteria_type` incident), which on an appliance installed before 1.2.2 carries an `and`. An organization created later, or one that never received that seed, holds the node form (`tags contains misconfigured`, no `and`). On the node form nothing needs changing.
 
-    Where it is the work unit observation, the built-in observation 4 (Likely Misconfigured) keeps an `and` that nothing evaluates, so a `PUT` or an MCP `update_observation` that sends it whole is refused until you remove the `and`. Fix it with `PUT /api/v1/observations/:id`. A `PUT` replaces the whole observation, and a field you leave out (`description` and `criteria_type` included) is reset: `enabled` to false, `suspicion_step` to 0, the Work Definitions scope to all of them. So `GET` the observation first, send back the `data` object of the answer (not the wrapper around it), delete the `and` from `criteria`, keep every other field, and send the whole object back. Do this only if your `GET` shows `criteria_type` of `incident` with an `and`; if it shows no `and`, do not `PUT`. For a stock observation 4 the body is the one shown here (copy `applies_to_mo_ids` from the `GET` if yours is not empty):
+    Where it is the work unit form, the built-in observation 4 keeps an `and` that nothing evaluates, so a `PUT` or an MCP `update_observation` that sends it whole is refused until you remove the `and`. Fix it with `PUT /api/v1/observations/:id`. A `PUT` replaces the whole observation, and a field you leave out (`description` and `criteria_type` included) is reset: `enabled` to false, `suspicion_step` to 0, the Work Definitions scope to all of them. So `GET` the observation first, send back the `data` object of the answer (not the wrapper around it), delete the `and` from `criteria`, keep every other field, and send the whole object back. Do this only if your `GET` shows `criteria_type` of `incident` with an `and`; if it shows no `and`, do not `PUT`. For a stock observation 4 the body is the one shown here (copy `applies_to_mo_ids` from the `GET` if yours is not empty):
 
     ```json
     {
@@ -52,7 +52,7 @@ The guided form holds one condition. When you save an observation with the guide
     }
     ```
 
-    Observation 4 is a work unit observation, so it records its match on the work unit and does not change the score either way. Do not edit it with the Guided form: the form would leave it matching nothing, as described above. A new install seeds it without the `and`, with the description "Incident of 2 or fewer nodes (likely false positive)". Turning it on or off with the status switch is not affected.
+    Where it is the work unit form, observation 4 records its match on the work unit and does not change the score either way. Do not edit it with the Guided form: the form would leave it matching nothing, as described above. A new install seeds the default organization's observation 4 without the `and`, with the description "Incident of 2 or fewer nodes (likely false positive)". Turning it on or off with the status switch is not affected.
 
 ## Search
 
