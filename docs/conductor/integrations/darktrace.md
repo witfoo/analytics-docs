@@ -55,7 +55,7 @@ turn the option on, Cyber AI Analyst incidents.
     | **Host** | `<appliance-address>` | Darktrace appliance URL or IP |
     | **Public Token** | `<your-public-token>` | Public API token from step 1 |
     | **Private Token** | `<your-private-token>` | Private API token from step 1 |
-    | **Collect Cyber AI Analyst incidents (aianalyst/incidentevents)** | off by default | The option dates from 1.2.1: a connector that already has it ticked keeps collecting, and its incident records are now parsed. Tick the box to collect Cyber AI Analyst incidents as well as model breaches. Without it the connector collects model breaches and the device summary only, and no error tells you that AI Analyst incidents are missing |
+    | **Collect Cyber AI Analyst incidents (aianalyst/incidentevents)** | off by default | Tick the box to collect Cyber AI Analyst incidents as well as model breaches. The option dates from 1.2.1: a connector that already has it ticked keeps collecting, and its incident records are now parsed. Without it the connector collects model breaches and the device summary only, and no error tells you that AI Analyst incidents are missing |
 
 5. Toggle **Enabled** to on
 6. Click **Save**
