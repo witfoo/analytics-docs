@@ -35,7 +35,22 @@ The guided form holds one condition. When you save an observation with the guide
 - Observation 13 (No Data Transfer) used to match every node, so it lowered the suspicion score of every new work unit. It no longer matches, so some new work units score higher than they would have before. Work units that were analyzed before the upgrade keep the score they had; analyzing them again does not remove it.
 
 !!! note "Observation 4 on an appliance installed before 1.2.2"
-    The built-in observation 4 (Likely Misconfigured) keeps an `and` that nothing evaluates, so a `PUT` or an MCP `update_observation` that sends it whole is refused until you remove the `and`. Fix it with `PUT /api/v1/observations/:id` and a body whose `criteria` has no `and` and a numeric `value`. Do not edit it with the Guided form: the form would leave it matching nothing, as described above. A new install seeds it without the `and`, with the description "Incident of 2 or fewer nodes (likely false positive)". Turning it on or off with the status switch is not affected.
+    The built-in observation 4 (Likely Misconfigured) keeps an `and` that nothing evaluates, so a `PUT` or an MCP `update_observation` that sends it whole is refused until you remove the `and`. Fix it with `PUT /api/v1/observations/:id`. A `PUT` replaces the whole observation, and a field you leave out is reset (`enabled` to false, `suspicion_step` to 0, the Work Definitions scope to all of them). So `GET` the observation first, delete the `and` from `criteria`, keep every other field, and send the whole object back. For a stock observation 4 the body is the one below (copy `applies_to_mo_ids` from the `GET` if yours is not empty):
+
+    ```json
+    {
+      "name": "Likely Misconfigured",
+      "description": "Single alarm type and destination with 2 or fewer nodes (likely false positive)",
+      "category": "pattern",
+      "criteria_type": "incident",
+      "criteria": { "field": "node_count", "operator": "lte", "value": 2 },
+      "suspicion_step": -0.25,
+      "enabled": true,
+      "applies_to_mo_ids": []
+    }
+    ```
+
+    Do not edit it with the Guided form: the form would leave it matching nothing, as described above. A new install seeds it without the `and`, with the description "Incident of 2 or fewer nodes (likely false positive)". Turning it on or off with the status switch is not affected.
 
 ## Search
 

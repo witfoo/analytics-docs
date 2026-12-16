@@ -70,7 +70,7 @@ A product earns credit for a control only where its own events show that control
 
 This applies to CIS Controls v8, CIS Controls v7, ASD Essential Eight, CMMC Level 3, NIST CSF, NIST 800-53, NIST 800-171, ISO 27001 and PCI DSS 4.0. A score on any of them can fall. Three products that Intel adds in 1.2.2 (Darktrace, Windows DNS Server and Tenable Cloud Security) carry credits of their own, so an organization that collects from one of them can score higher. On CIS Controls v8, where each control is worth 6.25 points, an organization whose only evidence is syslog and Linux kernel logs falls from 6 controls to 1 (37.5% to 6.25%), and one whose evidence is CrowdStrike Falcon alone does not move. The most visible change is ASD Essential Eight control 6 (Patch Operating Systems), which 22 products no longer credit.
 
-Where your Intel data includes a CMMC Level 2 framework, CMMC Level 2 is the 110 practices of NIST 800-171 and shows the same controls met and the same percentage as NIST 800-171 over the same evidence. It read 0 of 110 before 1.2.2. CMMC Level 1 and Level 3 are scored as before.
+Where your Intel data includes a CMMC Level 2 framework, CMMC Level 2 is the 110 practices of NIST 800-171 and shows the same controls met and the same percentage as NIST 800-171 over the same evidence. It read 0 of 110 before 1.2.2. The Level 2 change does not touch CMMC Level 1 or Level 3 (Level 3 can still change through the credit change above).
 
 The lower credits (and the corrected label **Service Provider Management** for CIS Controls v8 control 15) arrive with WitFoo's product data, which an appliance pulls from WitFoo's Intel service at its next sync. Until it has, the product credits are those of 1.2.1.
 
