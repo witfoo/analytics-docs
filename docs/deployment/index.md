@@ -20,7 +20,7 @@ Release 1.2.2 has changes to read before you upgrade:
 - **Compliance scores** on nine frameworks can fall once Intel's product data is deployed, and HIPAA and MITRE ATT&CK read 0% with every control unmet on an appliance with managed nodes. See [Compliance scores](../reference/upgrade-1.2.2.md#compliance-scores).
 - **Scripts and integrations** that read the MCP `get_compliance_status` result as a number must accept `null`; anything that scrapes `GET /incident-engine/metrics` through the reverse proxy now gets 404; filters on `microsoft_entra_id`, `generic_log` (Entra ID Protection) and Cloudflare audit entries move to new stream names.
 - **WFA-managed appliances** update the Analytics images to 1.2.2. 1.2.2 builds no WFA package; use WFA 2.5.12, the current release.
-- **One incident engine** for each organization and Data cluster.
+- **One incident engine** for each Data cluster, serving every organization on it.
 
 See [Upgrading to 1.2.2](../reference/upgrade-1.2.2.md) for every step and the known limitations.
 

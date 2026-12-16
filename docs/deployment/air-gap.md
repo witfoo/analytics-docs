@@ -4,7 +4,7 @@ This page covers running a WitFoo Analytics or Console appliance in a disconnect
 
 The section [What offline mode does not cover](#what-offline-mode-does-not-cover) describes Analytics 1.2.1 and 1.2.2 with WFA 2.5.7 and later. The other sections describe earlier releases of WFA and Analytics and may not match the current ones in every detail.
 
-For the asset side of disconnected support (self-hosted fonts, local map tiles, no CDN calls), see [Disconnected network behavior](#disconnected-network-behavior) below.
+For the asset side of disconnected support (self-hosted fonts, bundled country boundaries, no CDN calls), see [Disconnected network behavior](#disconnected-network-behavior) below.
 
 ## Summary
 
@@ -31,7 +31,7 @@ An appliance destined for a disconnected enclave must therefore be commissioned 
 
 ## Runtime with zero egress
 
-Once commissioned, the platform runs disconnected. Ingestion, parsing, deduplication, the graph, work units, reporting and compliance scoring are all local. The UI ships its own fonts and map tiles and makes no CDN calls. Scheduled PDF reports render offline.
+Once commissioned, the platform runs disconnected. Ingestion, parsing, deduplication, the graph, work units, reporting and compliance scoring are all local. The UI ships its own fonts and country boundary data, requests no map tiles by default and makes no CDN calls. Scheduled PDF reports render offline.
 
 Local AI inference works. With an Ollama endpoint reachable on the enclave network, the entire AI loop (chat, tool calling, autonomous analysis) runs on-premises with no external API key in play. Configure it in **AI Setup**, provider `ollama`, with the `base_url` of your Ollama host. See [AI Configuration](../ai/configuration.md). The limit is acquiring the model: see [Local AI models](#local-ai-models).
 

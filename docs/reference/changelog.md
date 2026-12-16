@@ -8,19 +8,19 @@ Maintenance and security release that follows 1.2.1. Compliance scores can chang
 
 ### Action required
 
-- **Compliance scores** — scores on CIS Controls v8, CIS Controls v7, ASD Essential Eight, CMMC Level 3, NIST CSF, NIST 800-53, NIST 800-171, ISO 27001 and PCI DSS 4.0 can fall, and none rises, once Intel's product data is deployed to the appliance. See [Compliance scores](upgrade-1.2.2.md#compliance-scores) before you report a score. HIPAA and MITRE ATT&CK read 0% with every control unmet on an appliance with managed nodes, where 1.2.1 read N/A.
+- **Compliance scores** — scores on CIS Controls v8, CIS Controls v7, ASD Essential Eight, CMMC Level 3, NIST CSF, NIST 800-53, NIST 800-171, ISO 27001 and PCI DSS 4.0 can fall once Intel's product data is deployed to the appliance; three products Intel adds in 1.2.2 (Darktrace, Windows DNS Server and Tenable Cloud Security) carry credits of their own and can raise a score. See [Compliance scores](upgrade-1.2.2.md#compliance-scores) before you report a score. HIPAA and MITRE ATT&CK read 0% with every control unmet on an appliance with managed nodes, where 1.2.1 read N/A.
 - **MCP `get_compliance_status`** — `compliance_percent` is `null`, with `evaluated` set to `false`, for a framework that nothing could be measured for. A script that reads the value as a number must accept `null`.
 - **The incident engine's metrics** — `GET /incident-engine/metrics` through the reverse proxy now answers 404. On Docker Compose, read them on the incident engine's own port; on a WFA appliance that port is not published on the host.
 - **Stream names** — Entra user and device records move to `microsoft_entra_inventory`, Entra ID Protection records to `microsoft_entra_id_protection` and Cloudflare audit entries to `cloudflare_audit`. A filter or exporter predicate on an old stream name stops matching new records.
 - **Queued node pushes** — the Console expires every queued push that holds the fourteen fields the 1.2.1 form always sent. Push again if you still need one.
-- **One incident engine** for each organization and Data cluster.
+- **One incident engine** for each Data cluster, serving every organization on it.
 
 ### Reports
 
 - **Compliance scoring** — a product earns control credit only for what its own events show, so scores on nine frameworks can fall. A framework nothing could be measured for reads "not evaluated" instead of a failing 0%; the WitFoo Readiness Score keeps its number and says so.
 - **Controls met** — a control counts as met only when its coverage is above 75%, on the Compliance page, in the MCP connector, in Top Control Gaps, in AI Analysis and for AI clients connected through MCP.
 - **Failing audit checks** — the Compliance page shows "Failing audit checks: N" beside each control, and `GET /v1/audit/findings/summary` returns `by_control`. They are not part of a control's status or the framework score.
-- **CMMC Level 2** reads the same controls met as NIST 800-171.
+- **CMMC Level 2** reads the same controls met as NIST 800-171, where your Intel data includes a CMMC Level 2 framework.
 - **Auditor** — the Microsoft 365 password-expiry check (CIS 1.3.1) is no longer inverted: it passes only when every verified domain has passwords that never expire.
 - **Dashboard widgets** show "Not evaluated yet" for unmeasured data, and a widget that orders by the figure it shows now orders by it.
 - **Compliance page** — the readiness figure is rounded to one decimal place, control 15 reads "Service Provider Management" and the control-family chart has a clear name.

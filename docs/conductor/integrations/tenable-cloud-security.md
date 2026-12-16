@@ -65,9 +65,9 @@ Each finding becomes one artifact on the `tenable_cspm` stream.
     every open finding again.
 
 !!! note "A very large tenant takes several cycles"
-    A tenant with more than 100,000 open findings is read in pages that are
-    meant to resume from where the last cycle stopped, so the first full read takes several
-    15-minute cycles. After three failed cycles in a row the position is
+    A tenant with more than 100,000 open findings is read in pages, and the
+    read is meant to resume where the last cycle stopped, so the first full read
+    takes several 15-minute cycles. After three failed cycles in a row the position is
     dropped and the read starts again.
 
 ## Troubleshooting

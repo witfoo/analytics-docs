@@ -19,16 +19,16 @@ Observations are rules that raise or lower a work unit's suspicion score. Each o
 
 1. Navigate to **Observer** > **Work Observations**.
 2. Click **Create Observation**.
-3. Use the **Guided form** or the **JSON editor**, then click **Create**. Enter the suspicion impact as a fraction (-1.0 to 1.0), not as a percentage.
+3. Use the **Guided form** or the **JSON editor**, then click **Create**. Enter the suspicion impact as a fraction (-1.0 to 1.0), not as a percentage. The form's own label and hint ("Suspicion Impact (%)" and "Percentage to adjust suspicion score (-100 to +100)") are wrong in 1.2.2: ignore them. Typing 25 is refused with `400`.
 
 Each row has buttons to view an observation's details, edit it and delete it.
 
 The guided form holds one condition. When you save an observation with the guided form, its `and` conditions are dropped.
 
 !!! warning "Use the JSON editor for any operator except `contains`"
-    The guided form's operator list (for example `equals`, `greater_than`, `in`, `exists`) holds names the engine does not read, and it sends the value as text, which the engine reads as 0 in a numeric comparison. An observation saved with the guided form therefore matches only with `contains`. For any other operator, use the JSON editor and write the operator names listed in the table above, with a number as a number. A fix for the form is planned for a later release.
+    The guided form's operator list (for example `equals`, `greater_than`, `in`, `exists`) holds names the engine does not read, and it sends the value as text, which the engine reads as 0 in a numeric comparison. An observation saved with the guided form therefore matches only with `contains`. For any other operator, use the JSON editor and write the operator names listed in the table above, with a number as a number. The form is not changed in 1.2.2.
 
-    A save from the JSON editor does not send the Work Definitions, so it clears the observation's Work Definitions scope and the observation applies to all of them. Set the scope again afterwards.
+    An edit saved from the JSON editor does not send the Work Definitions, so it clears the observation's Work Definitions scope and the observation applies to all of them. Set the scope again afterwards.
 
 ## How an Observation Matches
 

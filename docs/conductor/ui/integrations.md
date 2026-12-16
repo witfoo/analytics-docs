@@ -99,7 +99,7 @@ SNMP Monitoring Poller and HTTP/HTTPS Monitor forms also have a **Poll Interval
 
 - **Tenable** — The connector can collect vulnerability findings every hour. The option is off by default. See [Tenable](../integrations/tenable.md).
 - **Tenable Cloud Security** — A new pull connector for cloud posture findings, every 15 minutes. See [Tenable Cloud Security](../integrations/tenable-cloud-security.md).
-- **Darktrace** — The connector forwards each model breach once, and a new parser reads model breaches and Cyber AI Analyst incidents. See [Darktrace](../integrations/darktrace.md).
+- **Darktrace** — The connector forwards each model breach once, and a new parser reads model breaches and Cyber AI Analyst incidents (the incident leg is off until you tick the box). See [Darktrace](../integrations/darktrace.md).
 - **Cloudflare** — The connector names its fields as Cloudflare's own Logpush logs do, and account audit entries move to the stream `cloudflare_audit`. See [Cloudflare](../integrations/cloudflare.md).
 - **Azure Security** — Risky users are pulled hourly instead of on every poll, and Entra users and devices daily instead of hourly. See [Azure Security](../integrations/azure-security.md).
 - **Enter in a settings form** — In a multi-line field of an integration or exporter settings form, Enter now starts a new line. Enter in a single-line field still saves the form.

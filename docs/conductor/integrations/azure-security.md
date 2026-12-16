@@ -61,9 +61,7 @@ threats.
 
     !!! note "Inventory licensing"
         User **sign-in activity** (`signInActivity` on `/users`) additionally requires
-        **Entra ID P1/P2** plus `AuditLog.Read.All`. The optional
-        `DeviceManagementConfiguration.Read.All` unlocks Intune compliance/configuration
-        policy detail for control 4. These inventory pulls are snapshots (the Intune
+        **Entra ID P1/P2** plus `AuditLog.Read.All`. These inventory pulls are snapshots (the Intune
         inventories hourly, the Entra user and device inventories daily) and
         **auto-disable** if the tenant lacks the license/permission — the rest
         keep flowing.
