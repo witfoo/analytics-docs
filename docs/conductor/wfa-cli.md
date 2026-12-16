@@ -1,6 +1,6 @@
 # WFA CLI Reference
 
-The `wfa` command-line tool manages WitFoo Appliances. All commands require `sudo`. This page describes WFA 2.5.7. WFA is released separately from WitFoo Analytics, and later WFA releases can differ in detail from this page. The commands of WFA 2.5.7 are those of WFA 2.5.3, the release that shipped with WitFoo Analytics 1.2.0, with two additions: `wfa mcp-relay sign-in` (WFA 2.5.5 and later) and `wfa images --pull` (WFA 2.5.7 and later).
+The `wfa` command-line tool manages WitFoo Appliances. All commands require `sudo`. This page describes WFA 2.5.7 and, where it says so, 2.5.12. WFA is released separately from WitFoo Analytics, and other WFA releases can differ in detail from this page. The commands of WFA 2.5.7 are those of WFA 2.5.3, the release that shipped with WitFoo Analytics 1.2.0, with two additions: `wfa mcp-relay sign-in` (WFA 2.5.5 and later) and `wfa images --pull` (WFA 2.5.7 and later).
 
 !!! warning "Never run `wfad --version`"
     `wfad` is the WFA daemon, not a command-line tool. Running `wfad --version` starts a second daemon. To read the installed version, run `sudo wfa version`, `rpm -q wfa` or `dpkg -s wfa`.
@@ -32,7 +32,7 @@ After you confirm, the wizard writes `node.json` with mode `0600`, starts `wfad`
 sudo wfa configure
 ```
 
-`sudo wfa configure --license-file <bundle>` verifies a signed offline license bundle and merges its organization, product, tier and `offline_mode` into `node.json` (the role and network fields must already be there); the 2.5.12 build carries no WitFoo signing key for it, so it refuses every bundle (see [Air-Gap and Offline Mode](../deployment/air-gap.md#commissioning-an-appliance)).
+`sudo wfa configure --license-file <bundle>` verifies a signed offline license bundle and merges its organization, product, tier and `offline_mode` into an existing `node.json`, or writes a skeletal one with no role, no appliance ID and no secrets; the 2.5.12 build carries no WitFoo signing key for it, so it refuses every bundle (see [Air-Gap and Offline Mode](../deployment/air-gap.md#commissioning-an-appliance)).
 
 Re-running `wfa configure` keeps the MCP settings in `node.json` and your staff-jobs choice, but not `trusted_proxies`. See [WFA Configure Wizard](../getting-started/wfa-configure.md).
 
