@@ -20,7 +20,7 @@ turn the option on, Cyber AI Analyst incidents.
 | **Vendor Docs** | [Darktrace API Documentation](https://customerportal.darktrace.com/product-guides/main/api-overview) |
 
 !!! note "New in 1.2.2, not yet run against live data"
-    The Cyber AI Analyst option, the forward-once rule and the Darktrace parser were built from the vendor's published API documentation and have not been run against a live tenant or appliance. Check the first cycle's artifacts before you depend on it.
+    The forward-once rule and the Darktrace parser were built from the vendor's published API documentation and have not been run against a live tenant or appliance. Check the first cycle's artifacts before you depend on it.
 
 ## Prerequisites
 
