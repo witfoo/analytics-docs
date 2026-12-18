@@ -1,6 +1,6 @@
 # MCP Tools
 
-WitFoo Analytics 1.2.1 serves 58 MCP tools: 35 read-only and 23 state-changing.
+WitFoo Analytics 1.2.2 serves 58 MCP tools: 35 read-only and 23 state-changing.
 
 !!! warning "The `manage_*` tools are replaced in 1.2.1"
     The eight `manage_*` tools of 1.2.0 are replaced by single-purpose tools. Anything that calls an old name must change. See [Replaced in 1.2.1](#replaced-in-121).
@@ -33,7 +33,7 @@ Each tool is also marked read-only or state-changing:
 
 - A read-only tool sets `readOnlyHint: true`.
 - A state-changing tool sets `destructiveHint: true`, so a client can ask before it runs, unless it only adds a new record and can change or remove nothing that exists. The seven additive tools set `destructiveHint: false`: `create_dashboard`, `create_responder_job`, `create_incident_note`, `create_playbook`, `create_task`, `create_work_collection` and `add_work_collection_members`.
-- Every tool states `openWorldHint`. It is `true` for the five tools that can reach outside the appliance's own data: `search_directory`, `send_chat_message`, `execute_playbook`, `execute_responder_job` and `update_incident_status` (a status change runs the organization's notification rules and playbooks).
+- Every tool states `openWorldHint`. It is `true` for the five tools that can reach outside the appliance's own data or set off something that does: `search_directory`, `send_chat_message`, `execute_playbook`, `execute_responder_job` and `update_incident_status` (a status change runs the organization's notification rules, whose webhooks are sent, and on-status-change playbooks).
 
 The 23 state-changing tools are `add_work_collection_members`, `assign_incident`, `create_dashboard`, `create_incident_note`, `create_observation`, `create_playbook`, `create_responder_job`, `create_task`, `create_work_collection`, `delete_observation`, `delete_playbook`, `delete_work_collection`, `execute_playbook`, `execute_responder_job`, `generate_report`, `remove_work_collection_members`, `send_chat_message`, `unassign_incident`, `update_business_settings`, `update_dashboard`, `update_incident_status`, `update_observation` and `update_task_status`.
 
@@ -252,11 +252,18 @@ Time arguments are RFC 3339 timestamps. The `node_type` filter of `search_nodes`
 - Each answer carries the snapshot's `confidence` flag. `low_confidence_inputs_not_ready` means the figures may be understated.
 - `get_executive_summary` takes no inputs. It refuses `start_date` and `end_date`.
 
-In 1.2.1 the descriptions of three report tools changed. The values they return are unchanged.
+In 1.2.1 the descriptions of three report tools changed, and the values they return did not.
 
 - `get_compliance_status` describes `overall_score` as the WitFoo Readiness Score (WRS), which is not a compliance percentage.
 - `get_executive_summary` names the WitFoo Readiness Score, returned in `workforce_readiness`.
 - `get_tool_effectiveness` says that nefarious and noise counts are returned only when the snapshot carries them. The current report does not set them.
+
+In 1.2.2 the compliance figures of two report tools changed:
+
+- `get_compliance_status` returns, for each framework, `compliance_percent`, `required_controls`, `met_controls` and `evaluated`. `required_controls` counts the scored controls (controls that need a human check and N/A controls are left out). `met_controls` counts the controls whose coverage is above 75%, the same rule as **Controls met** on the Compliance page. `compliance_percent` is the mean coverage of the scored controls.
+- A framework that nothing could be measured for has `evaluated` set to `false` and `required_controls` set to 0, and its `compliance_percent` is `null`, not 0. It has no score and has not failed. A measured 0% stays `0` with `evaluated` true. HIPAA and MITRE ATT&CK read a measured 0 on an appliance with managed nodes and `null` on one with none. A client that reads `compliance_percent` as a number must accept `null`, and must not average it as 0.
+- `get_compliance_status` and `get_executive_summary` also return `wrs_evaluated`. It is `false` when the framework behind the WitFoo Readiness Score (the primary framework) had nothing evaluated, so the score's compliance part counted as 0 because nothing was measured. The score itself is unchanged. It is `true` on a snapshot stored before the field existed.
+- A snapshot stored before 1.2.2 keeps its earlier `met_controls` until the next compliance snapshot is written (24 hours by default).
 
 ### generate_report
 
@@ -264,6 +271,18 @@ In 1.2.1 the descriptions of three report tools changed. The values they return 
 
 !!! warning "HTTP requests close at 120 seconds"
     The reverse proxy in front of HTTP `/mcp` closes a request at 120 seconds. Over HTTP `/mcp`, a pass that takes longer ends in a transport error instead of the tool's answer. A pass that fails is an error result.
+
+### execute_playbook, execute_responder_job and update_incident_status
+
+These three tools are marked open world. Here is what each does.
+
+- `execute_playbook` runs a playbook's steps. A task step creates a task. The webhook and notify steps only write a log line: nothing is sent. The responder, enrich and sub-playbook steps are skipped. An AI analysis step sends the work unit to the organization's AI provider.
+- `execute_responder_job` queues a responder job that a user wrote. No appliance runs the responder engine, so the call answers `pending` and the execution is then marked failed.
+- `update_incident_status` changes the work unit's status and fires the organization's notification rules, which send real webhooks, and any playbooks set to run on a status change (whose AI analysis step sends the work unit to the AI provider).
+
+### update_observation
+
+`update_observation` reads the observation, changes the fields you give and writes it back whole, so a field you leave out keeps its value, including an `and` in the criteria. Only a node observation can carry an `and` (the answer is `400`: `criteria.and is evaluated only for node observations: set criteria_type to node, or remove it`). Observation 4 (Likely Misconfigured) has two forms, depending on how the organization was created: the node form (`tags contains misconfigured`, no `and`, nothing to change) and the work unit form (`criteria_type` incident). On an appliance installed before 1.2.2 the work unit form, the default organization's, still carries an `and`, so any change to it is refused until you give `criteria` in the call: the tool replaces the whole `criteria` object, so the `and` is not written back. Do not set its `criteria_type` to `node` instead: it would stay enabled and match no node. Enabling and disabling an observation with `PATCH /v1/observations/:id/enabled` or the toggle in the UI is not affected, but `update_observation` has no separate path for `enabled`: a change to observation 4 through this tool, `enabled` included, is refused until you give `criteria` without the `and`. A new install seeds the default organization's observation 4 without the `and`. The tool cannot send an `and`, so a call that gives `criteria` drops the `and` of any observation: do not pass `criteria` to `update_observation` for an observation that carries one (observation 13, No Data Transfer, does; it would lose its asset-node test). Change such an observation with `PUT /api/v1/observations/:id`. A `PUT` replaces the whole observation, so read it with `GET /api/v1/observations/:id` first (an MCP search result shows neither the `and` nor the Work Definitions scope) and send every field back, taking the `data` object of the answer as the base (`name`, `description`, `category`, `criteria_type`, the whole `criteria` including its `and`, `suspicion_step`, `enabled` and `applies_to_mo_ids`); a field you leave out, `description` and `criteria_type` included, is reset (`enabled` to false, `suspicion_step` to 0, the Work Definitions scope to all of them). Observation 4 is the exception: its fix is a call that gives `criteria` without the `and`.
 
 ### Dashboards and attribution
 

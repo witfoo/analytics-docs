@@ -7,17 +7,23 @@ tags:
 # Tenable
 
 Collects asset data from Tenable.io (Tenable Vulnerability Management),
-providing visibility into your asset inventory. The connector reads the asset
-list only; it does not pull vulnerability or scan findings.
+providing visibility into your asset inventory. By default the connector reads
+the asset list only. It can also collect vulnerability findings: tick
+**Collect vulnerability findings (vulns/export, hourly)**, which is off by
+default (see [Vulnerability findings](#vulnerability-findings-optional)). For
+cloud posture findings, see [Tenable Cloud Security](tenable-cloud-security.md).
 
 | | |
 |---|---|
 | **Category** | Vulnerability Management |
 | **Connector Name** | `signal-client.tenable` |
 | **Auth Method** | Access Key + Secret Key |
-| **Polling Interval** | 1 hr (assets); built in, not configurable |
+| **Polling Interval** | 1 hr (assets, and vulnerability findings when the option is on); built in, not configurable |
 | **Multi-Instance** | Yes |
 | **Vendor Docs** | [Tenable.io API Documentation](https://developer.tenable.com/reference/navigate) |
+
+!!! note "New in 1.2.2, not yet run against live data"
+    The vulnerability findings option was built from the vendor's published API documentation and has not been run against a live tenant or appliance. Check the first cycle's artifacts before you depend on it.
 
 ## Prerequisites
 
@@ -54,6 +60,7 @@ list only; it does not pull vulnerability or scan findings.
     | **FQDN** | `cloud.tenable.com` | Tenable.io API endpoint |
     | **Client ID** | `<your-access-key>` | Access key from step 1 |
     | **API Secret** | `<your-secret-key>` | Secret key from step 1 |
+    | **Collect vulnerability findings (vulns/export, hourly)** | Unticked | Optional. Exports open, reopened and fixed findings every hour |
 
 5. Toggle **Enabled** to on
 6. Click **Save**
@@ -64,25 +71,37 @@ After saving, verify the integration is working:
 
 1. **Check connection status** — The integration tile should show a green
    status indicator within 1–2 polling cycles
-2. **Check Signal Client logs**:
-
-    ```bash
-    docker logs signal-client-svc --tail=50 | grep "tenable"
-    ```
-
-    Look for successful poll messages:
-
-    ```text
-    [INFO] tenable: fetched <N> assets
-    ```
-
-3. **Check artifacts in Analytics** — Navigate to the WitFoo Analytics
+2. **Check artifacts in Analytics** — Navigate to the WitFoo Analytics
    **Signals → Search** page and search for artifacts from this source
 
 !!! tip "First Poll Timing"
     The connector polls on a built-in schedule that cannot be changed (see
     **Polling Interval** above). Expect the first data within one interval
     of saving.
+
+## Vulnerability findings (optional)
+
+With **Collect vulnerability findings (vulns/export, hourly)** ticked, the
+connector asks Tenable for a vulnerability export every hour, together with the
+asset poll. The first export after the connector starts looks back 30 days.
+Later exports ask only for findings that changed since the previous export
+began. Open, reopened and fixed findings are collected. A finding that has a CVE
+and is not fixed adds that CVE to the asset's vulnerabilities, so it appears in
+the Vulnerabilities report. An existing Tenable configuration is unchanged until
+you tick the option.
+
+!!! note "A heavy export on the Tenable side"
+    A vulnerability export is a heavy job in Tenable. One export that is still
+    running after 45 minutes is abandoned and asked for again from the same
+    position. Chunks of that export that were already forwarded are sent
+    again. An export that finishes with a failed chunk is not detected, so the
+    findings in that chunk are missing until Tenable reports them as changed
+    again.
+
+!!! warning "A restart sends findings again"
+    The export position is kept in memory only. After a restart of the
+    connector's service, and after you save the connector's settings, the first
+    export looks back 30 days again and findings are sent again.
 
 ## Troubleshooting
 
@@ -109,8 +128,8 @@ After saving, verify the integration is working:
 - Confirm the integration shows **Enabled** in the Conductor UI
 - Check Signal Client logs for errors: `docker logs signal-client-svc --tail=100`
 - Verify network connectivity: `curl -I https://cloud.tenable.com`
-- Confirm assets exist in Tenable.io (the connector reads the asset list,
-  not scan results)
+- Confirm assets exist in Tenable.io. With **Collect vulnerability findings**
+  unticked, the connector reads the asset list, not scan results
 
 ---
 

@@ -1,6 +1,6 @@
 # Integration Catalog
 
-WitFoo release 1.2.1 includes **338 integrations** that an operator can enable in the Conductor: 273 parsers, 48 pull connectors, 13 exporters and 4 pipeline processors.
+WitFoo release 1.2.2 includes **345 integrations** that an operator can enable in the Conductor: 278 parsers, 49 pull connectors, 14 exporters and 4 pipeline processors.
 
 An integration is any of four kinds:
 
@@ -9,9 +9,9 @@ An integration is any of four kinds:
 - **Exporter**: sends WitFoo's artifacts to another system.
 - **Pipeline processor**: filters or enriches artifacts on their way through the Conductor.
 
-This catalog is generated from the registries of release 1.2.1 itself and lists what an operator can switch on in the Conductor UI. It is regenerated for every release; a count anywhere else in this documentation follows it.
+This catalog is generated from the registries of release 1.2.2 itself and lists what an operator can switch on in the Conductor UI. It is regenerated for every release; a count anywhere else in this documentation follows it.
 
-## Pull connectors (48)
+## Pull connectors (49)
 
 | Connector | What it collects |
 | --- | --- |
@@ -60,11 +60,12 @@ This catalog is generated from the registries of release 1.2.1 itself and lists 
 | Sophos Central | The Sophos Central connector allows you to fetch security alerts, endpoint inventory, and (opt-in) administrative audit events from Sophos Central. |
 | Splunk | The Splunk connector allows you to send data to a Splunk instance. Ensure that the Splunk HTTP Event Collector (HEC) is enabled and configured to accept data. |
 | Stealthwatch | The Stealthwatch connector allows you to send data to a Cisco Stealthwatch instance. Ensure that the Stealthwatch API is enabled and accessible. |
-| Tenable | The Tenable connector allows you to send data to a Tenable instance. Ensure that the Tenable API is enabled and accessible. |
+| Tenable | The Tenable connector pulls assets from Tenable Vulnerability Management and, optionally, vulnerability findings through the export API. Ensure that the Tenable API is enabled and accessible. |
+| Tenable Cloud Security | The Tenable Cloud Security connector pulls cloud posture findings (CSPM, identity and workload exposure) from the Tenable One Cloud Exposure GraphQL API with a service-account secret. |
 | Wiz | The Wiz connector allows you to fetch cloud security findings and issues from Wiz. |
 | Zscaler ZIA | The Zscaler ZIA connector allows you to fetch web security logs and alerts from Zscaler Internet Access. |
 
-## Exporters (13)
+## Exporters (14)
 
 | Exporter | What it does |
 | --- | --- |
@@ -72,6 +73,7 @@ This catalog is generated from the registries of release 1.2.1 itself and lists 
 | Azure Blob Storage | Export artifacts to Azure Blob Storage. Batches artifacts as compressed NDJSON blobs with time-based partitioning and configurable access tiers. |
 | CrowdStrike Falcon Next-Gen SIEM | Export artifacts to CrowdStrike Falcon Next-Gen SIEM through a HEC / HTTP Event Data Connector. Batches events as HEC JSON and authenticates with the data connector API key. |
 | Google Cloud Storage | Export artifacts to Google Cloud Storage. Batches artifacts as compressed NDJSON objects with time-based partitioning and configurable storage classes. |
+| Google Security Operations (SecOps) | Import artifacts straight into Google SecOps (Chronicle API logs:import). Raw mode sends the original log of each source under the SecOps log type mapped to its stream, so the parsers Google maintains apply; artifact mode sends WitFoo Artifact JSON under one custom log type. |
 | Local Filesystem | The Local Filesystem exporter allows you to accumulate data into a file up to a size limit and save files to another directory/mount on the same machine. Ensure that the target path is accessible and writable by the application. |
 | Microsoft Sentinel | The Microsoft Sentinel exporter allows you to send data to a Microsoft Sentinel workspace via Data Collector API. Ensure that you have the necessary permissions and configurations in your Azure environment. |
 | OpenSearch | The OpenSearch exporter allows you to send data to an OpenSearch endpoint. |
@@ -91,7 +93,7 @@ This catalog is generated from the registries of release 1.2.1 itself and lists 
 | Redaction Processor | Tokenizes PII (credit cards, SSNs, emails, custom regex) before artifacts are exported. Optionally maintains an exportable alias map of the original ↔ redacted values. |
 | STIX Threat Intelligence | Enriches artifacts with threat intelligence from STIX/TAXII feeds. Matched artifacts are tagged with indicator IDs and ATT&CK technique references. |
 
-## Parsers (273)
+## Parsers (278)
 
 | Parser | Identifier | Description |
 | --- | --- | --- |
@@ -160,7 +162,7 @@ This catalog is generated from the registries of release 1.2.1 itself and lists 
 | Cisco VCS | `cisco_vcs` | Cisco VCS logs |
 | Cisco WLAN Controller | `cisco_wireless_lan_controller` | Cisco Wireless LAN Controller logs |
 | Cisco WSA | `cisco_wsa` | Cisco Web Security Appliance logs |
-| Cloudflare | `cloudflare` | Cloudflare account audit logs and WAF/firewall events (API pull records) |
+| Cloudflare | `cloudflare` | Cloudflare account audit logs (stream cloudflare_audit) and WAF/firewall events (stream cloudflare), API pull records |
 | CloudInit | `cloud_init` | CloudInit logs |
 | CMAEventD | `cmaeventd` | CMAEventD logs |
 | Connection ID | `connectionid` | Connection ID logs |
@@ -169,6 +171,7 @@ This catalog is generated from the registries of release 1.2.1 itself and lists 
 | CrowdStrike Falcon | `crowdstrikefalcon` | CrowdStrike Falcon logs |
 | Cups LPD | `cupslpd` | Cups LPD logs |
 | Custom Artifact | `custom_artifact` | Custom Artifact logs |
+| Darktrace | `darktrace` | Darktrace Threat Visualizer model breaches and, when the connector's option is ticked, Cyber AI Analyst incident events (API pull records) |
 | Datto Network Manager Audit | `datto_network_manager_audit` | Datto Network Manager Audit logs |
 | DBus | `dbusdaemon` | DBus logs |
 | Dell PowerConnect | `dellpowerconnect` | Dell PowerConnect logs |
@@ -304,7 +307,8 @@ This catalog is generated from the registries of release 1.2.1 itself and lists 
 | Tanium Detect RFC | `tanium_detect_rfc` | Tanium Detect RFC logs |
 | Tanium Signals | `tanium_signals` | Tanium Signals logs |
 | Tenable AD | `tenable_ad` | Tenable AD logs |
-| Tenable.io | `tenable_io` | Tenable.io asset inventory via REST API |
+| Tenable Cloud Security | `tenable_cspm` | Tenable Cloud Security (CSPM) findings via the Cloud Exposure GraphQL API |
+| Tenable.io | `tenable_io` | Tenable.io asset inventory and vulnerability export findings via REST API |
 | Timesyncd | `timesyncd` | Time Synchronization Daemon logs |
 | TippingPoint IPS | `tippingpointips` | TippingPoint IPS logs |
 | TippingPoint IPS 2 | `tippingpointips2` | TippingPoint IPS 2 logs |
@@ -318,6 +322,7 @@ This catalog is generated from the registries of release 1.2.1 itself and lists 
 | VDSM | `vdsm` | Virtual Desktop and Server Manager (VDSM) logs |
 | VMware ESXi | `vmware_esxi` | VMware ESXi logs |
 | VMware ESXi addvob | `vmwareaddvob` | VMware ESXi addvob (VMkernel Observation injector) host logs |
+| VMware ESXi DPU utility (snutil_pylib) | `vmwareesxisnutil` | VMware ESXi DPU/SmartNIC utility library (snutil_pylib) logs |
 | VMware ESXi Update | `vmware_esxupdate` | VMware ESXi Update logs |
 | VMware NSX Config Agent | `vmwarensxcfgagent` | VMware NSX config agent (cfgAgent) logs |
 | VMware NSX Context Multiplexer | `vmwarensxcontextmux` | VMware NSX Guest Introspection / Endpoint Security multiplexer (ContextMux, EPSEC) guest connection logs from ESXi hosts |
@@ -329,6 +334,7 @@ This catalog is generated from the registries of release 1.2.1 itself and lists 
 | VMware NSX NestDB | `vmwarensxnestdb` | VMware NSX NestDB host config-store logs (ESXi transport nodes) |
 | VMware NSX Netopa | `vmwarensxnetopa` | VMware NSX network operations agent (netopa) keepalive and framework telemetry from ESXi transport nodes |
 | VMware NSX Ops Agent | `nsxopsagent` | VMware NSX operations agent (nsx-opsagent) logs |
+| VMware NSX ops agent (nsxdavim) | `vmwarensxdavim` | VMware NSX ops agent nsxdavim component logs from ESXi transport nodes |
 | VMware NSX Proxy | `vmwarensxproxy` | VMware NSX proxy (nsx-proxy) logs |
 | VMware NSX SFHC | `vmwarensxsfhc` | VMware NSX Service Fabric Host Component lifecycle logs |
 | VMware NSX SHA | `vmwarensxsha` | VMware NSX system health agent (nsx-sha) logs |
@@ -355,6 +361,7 @@ This catalog is generated from the registries of release 1.2.1 itself and lists 
 | Whoopsie | `whoopsie` | Whoopsie crash reporting logs |
 | Windows Agent | `windowsagent` | Windows Agent logs |
 | Windows DHCP Server | `windows_dhcp_server` | Windows DHCP Server logs |
+| Windows DNS Server | `windows_dns` | Windows DNS Server Analytical and Audit events (NXLog JSON or XML) and the DNS debug log |
 | Windows Event Log | `windowseventlog` | Windows Event logs |
 | Windows Event Log NXLog | `windowseventlognxlog` | Windows Event Log NXLog logs |
 | Windows Security Audit CSV | `windowssecurityauditcsv` | Windows Security Audit CSV logs |

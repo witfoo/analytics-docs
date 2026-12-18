@@ -32,7 +32,7 @@ Search and filter ingested artifacts, newest first.
 | `time_end` | string | End of the time range (RFC 3339) |
 | `limit` | integer | Results per page. Absent or zero means the default of 100. |
 | `offset` | integer | Results to skip. `offset` plus `limit` may not exceed 10,000. |
-| `search` | string | A word or phrase the message must contain, ignoring upper and lower case. At least three bytes. |
+| `search` | string | A word or phrase the message must contain, ignoring upper and lower case. At least three bytes. For artifacts from the Microsoft Entra ID Protection, Microsoft Entra Directory Audit, Microsoft Defender Incident, Winlogbeat ECS, VMware addvob, VMware applmgmt, apt-daily, VMware ESXi snutil and VMware NSX davim parsers, the message is the original log. Artifacts parsed before 1.2.2 keep the message they were stored with. |
 | `stream_name` | string | Stream name (exact match) |
 | `message_type` | string | Message type |
 | `action` | string | Action (exact match) |

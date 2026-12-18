@@ -151,7 +151,7 @@ Check the presets against what the app actually sends.
 
 Some apps identify themselves with the URL of a JSON client metadata document instead of a Client ID.
 
-- The `client_id` is an `https` URL with a host name (not an IP address), a path beyond `/`, no query, fragment or user information, at most 512 bytes, in canonical spelling.
+- The `client_id` is an `https` URL with a host name (not an IP address), a path beyond `/`, no query, fragment or user information, at most 512 bytes, in canonical spelling. A host with an internationalized (non-ASCII) label of more than 256 characters is refused.
 - The document lists the app's return addresses (`redirect_uris`, 1 to 10) and may name the app (`client_name`). It must name its own URL as its `client_id`, and must not carry a `client_secret`.
 - The appliance fetches the document only after the client policy admits it, and only while `MCP_OAUTH_CIMD` is `on`. It connects directly, with no proxy, to public addresses only, follows no redirect, accepts at most 5 KiB, waits at most 5 seconds and keeps a successful fetch for up to 5 minutes.
 - If the appliance cannot reach the host, or `MCP_OAUTH_CIMD` is `off`, register the app as a client instead.

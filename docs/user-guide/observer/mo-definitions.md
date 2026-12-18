@@ -75,4 +75,4 @@ A Work Definition an administrator creates or edits is recorded as that administ
 
 ## Relationship to Observations
 
-MO definitions provide structure while [observations](observations.md) capture freeform context. An investigation typically involves linking an incident to an MO definition and recording specific observations about how the pattern manifested in that case.
+MO definitions describe a pattern, while [observations](observations.md) are rules that raise or lower a work unit's suspicion score when their criteria match. An observation can be limited to the Work Definitions it applies to. An investigation typically involves linking an incident to an MO definition and checking which observations matched.

@@ -7,22 +7,140 @@ tags:
 # Google SecOps (Chronicle)
 
 Sends WitFoo artifacts from Conductor to Google Security Operations (SecOps,
-formerly Chronicle) through a Bindplane agent. A custom parser that WitFoo
-provides maps each artifact to Google's Unified Data Model (UDM). An artifact is
-the parsed and deduplicated record Conductor makes from a log message.
+formerly Chronicle). There are two routes:
+
+- **Direct import.** The **Google Security Operations (SecOps)** exporter
+  imports artifacts into SecOps through the Chronicle API, with no Bindplane
+  agent, syslog relay or forwarder. See
+  [Direct export through the Chronicle API](#direct-export-through-the-chronicle-api).
+- **Through Bindplane.** The **Splunk** or **Syslog** exporter sends the artifact
+  JSON to a Bindplane agent, and a custom parser that WitFoo provides maps each
+  artifact to Google's Unified Data Model (UDM). See
+  [Export through Bindplane](#export-through-bindplane).
+
+An artifact is the parsed and deduplicated record Conductor makes from a log
+message.
+
+!!! warning "The direct route has not been run against a live tenant"
+    The direct export has been checked against sample data and tests, not against a live Google SecOps tenant, and Google's parsers may read only part of some record shapes. Check a first batch in SecOps before you depend on it.
 
 | | |
 |---|---|
 | **Category** | SIEM |
-| **Direction** | Export: Conductor sends to Bindplane, and Bindplane sends to SecOps |
-| **Conductor exporter** | **Splunk** (HTTP Event Collector) or **Syslog (UDP, TCP, TLS)** with **Export Type** = **Artifact** |
-| **SecOps log type** | `WITFOO_ARTIFACT_CUSTOM`, a custom log type that you create |
-| **Parser** | [`witfoo_artifact.conf`](downloads/witfoo_artifact.conf){ download="witfoo_artifact.conf" } |
+| **Direction** | Export. Direct route: Conductor sends to SecOps. Bindplane route: Conductor sends to Bindplane, and Bindplane sends to SecOps |
+| **Conductor exporter** | **Google Security Operations (SecOps)** (direct), or **Splunk** (HTTP Event Collector) or **Syslog (UDP, TCP, TLS)** with **Export Type** = **Artifact** (Bindplane route) |
+| **SecOps log type** | Direct route: the log type mapped to each stream. Bindplane route: `WITFOO_ARTIFACT_CUSTOM`, a custom log type that you create |
+| **Parser** | Direct route, raw mode: Google's own parsers. Bindplane route: [`witfoo_artifact.conf`](downloads/witfoo_artifact.conf){ download="witfoo_artifact.conf" } |
 | **Vendor docs** | [Parser syntax reference](https://docs.cloud.google.com/chronicle/docs/reference/parser-syntax), [UDM usage guide](https://docs.cloud.google.com/chronicle/docs/unified-data-model/udm-usage) |
 
+## Direct export through the Chronicle API
+
+The **Google Security Operations (SecOps)** exporter imports artifacts into
+SecOps through the Chronicle API (`logs:import`). It needs no Bindplane agent,
+syslog relay or forwarder, and it opens no port. Conductor makes outbound HTTPS
+calls only, to `<region>-chronicle.googleapis.com` and to Google's OAuth service
+(`oauth2.googleapis.com`). It is off until you add it.
+
+!!! warning "Check a small stream first"
+    Check one small, mapped stream in your tenant before you rely on the
+    exporter for everything.
+
+### Modes
+
+| Mode | What it sends | Parsing in SecOps |
+|------|---------------|-------------------|
+| **Raw original logs** (default, supported) | Each source's original log line, under the SecOps log type that matches the artifact's stream | Google's own parsers turn the line into UDM. No WitFoo parser is needed in SecOps |
+| **WitFoo Artifact JSON** | The WitFoo Artifact JSON, under one custom log type (the **Default Log Type**) | SecOps parses it only with a custom parser for WitFoo Artifact JSON. The direct export does not install one; the same JSON through Bindplane uses WitFoo's [`witfoo_artifact.conf`](downloads/witfoo_artifact.conf){ download="witfoo_artifact.conf" }, which you can adapt |
+
+### What You Need
+
+- The Google Cloud project linked to the SecOps instance, the instance
+  **region**, and the **Customer ID** (SecOps > Settings > SIEM Settings >
+  Profile).
+- A service account key (JSON) whose account holds the `chronicle.logs.import`
+  permission on the instance: a custom role with that one permission, or the
+  broader Chronicle API Editor role. IAM changes take a few minutes to apply.
+- Outbound HTTPS from Conductor to the two hosts above.
+
+### Configure the Exporter
+
+Open **Conductor Admin > Settings > Pipeline Settings > Artifact Exporters**,
+choose **Google Security Operations (SecOps)**, click **Add**, fill in the form,
+click **Save**, switch the toggle to **Enabled** and click **Sync Changes**. You
+can add up to five.
+
+| Field | Value |
+|-------|-------|
+| **Artifact Source** | Finalized Artifacts (default) or Discarded Duplicates |
+| **Region** | The instance region as Google names it: `us`, `eu`, `europe`, or a regional name such as `australia-southeast1` or `europe-west2`. A region with no published Chronicle API endpoint is refused when you save |
+| **Google Cloud Project ID** | The project linked to the SecOps instance |
+| **Instance (Customer) ID** | The Customer ID (a UUID) |
+| **Service Account JSON** | The whole key file, pasted unchanged |
+| **Mode** | Raw original logs (default) or WitFoo Artifact JSON |
+| **Stream to Log Type Map** | Raw mode: one `stream=LOG_TYPE` per line |
+| **Default Log Type** | Artifact mode: required, the log type of every artifact. Raw mode: optional, the log type of streams not in the map. Leave blank to send only the mapped streams. It must exist in SecOps |
+| **Forwarder ID** (optional) | The ID of a SecOps forwarder to attribute the logs to. Set it if SecOps refuses requests without one |
+| **Namespace** (optional) | A SecOps asset namespace stamped on every log |
+| **Batch Size** | Most logs per request, 1 to 1,000. Default 500 |
+| **Flush Interval (seconds)** | Longest a partial batch waits before it is sent, 1 to 30. Default 10 |
+
+The key is read when the exporter starts, not when you save it. A damaged key (a
+lost line break, a truncated paste) saves, but the exporter does not start and
+says the key is not a readable key.
+
+### The Stream to Log Type Map
+
+A new exporter starts with WitFoo's default map of 141 streams to SecOps log
+types. For example, Entra users and devices (`microsoft_entra_inventory`) go to
+`AZURE_AD_CONTEXT`, Cloudflare firewall events (`cloudflare`) to
+`CLOUDFLARE_WAF`, and Cloudflare audit entries (`cloudflare_audit`) to
+`CLOUDFLARE_AUDIT`. Change the map line by line. **Reset map to WitFoo
+defaults** restores it. A map you saved, even an empty one, is yours and is
+kept. A stream with no map line, when there is no default log type, is skipped:
+it is acknowledged and counted as rejected. Google has no default log type for
+Entra ID Protection records, so the default map has no line for
+`microsoft_entra_id_protection`.
+
+A name in the map is not proof that Google's parser accepts what Conductor
+sends. The default log types were checked against Google's list of supported log
+types and default parsers on 16 December 2026 (the page was dated 14 December). One log type takes one stream, so
+Google's parser may read only part of a record shape.
+
+### When SecOps Refuses or Is Unavailable
+
+- **401 or 403 from Google:** the exporter stops, shows the reason on its status,
+  and retries after 15 minutes or when you save again. Nothing is dropped
+  meanwhile.
+- **A log type your instance does not know** (Google answers 404): the logs of
+  that log type are held and retried after a minute, and the exporter shows
+  degraded with the log type named. Other log types keep being imported.
+- **Once 2,048 logs are held,** the whole SecOps export waits until the cause
+  (usually the map or the settings) is fixed.
+- **Held logs are kept only while the message broker keeps them:** 24 hours, or
+  its size limit.
+- **A log that SecOps proves invalid on its own,** or that is too large (over
+  2.5 MB), is counted as rejected and acknowledged.
+- A `2xx` answer whose body is any JSON object, including an error body from a
+  proxy, is treated as an import. A proxy between Conductor and Google must not
+  answer a refusal that way.
+
+To check what was imported, search SecOps for
+`metadata.log_type = "<LOG_TYPE>"`. On the appliance,
+`pipeline_messages_published_total{pipeline="export-pipeline-google-secops"}`
+counts every log the exporter acknowledged, and
+`pipeline_messages_receiver_rejected_total` counts those acknowledged as
+rejected. A held log is in neither.
+
+## Export through Bindplane
+
+This route sends the artifact JSON through the **Splunk** or **Syslog** exporter
+to a Bindplane agent. A custom parser that WitFoo provides maps each artifact to
+UDM in SecOps.
+
 !!! warning "Test the parser in your tenant before you send live data"
-    The parser was checked against Google's parser syntax reference and the
-    UDM usage guide, but it has not yet been run in a live SecOps tenant.
+    This applies to the Bindplane route. The parser was checked against
+    Google's parser syntax reference and the UDM usage guide, but it has not yet
+    been run in a live SecOps tenant.
     Paste the sample artifacts into your tenant's parser preview and compare
     the output with [Expected results for the samples](#expected-results-for-the-samples)
     before you point live data at it. The items still to confirm are in the
@@ -33,14 +151,14 @@ the parsed and deduplicated record Conductor makes from a log message.
     type and adds this parser itself. A custom log type can be used about
     10 minutes after you create it.
 
-## Downloads
+### Downloads
 
 | File | What it is |
 |------|------------|
 | [witfoo_artifact.conf](downloads/witfoo_artifact.conf){ download="witfoo_artifact.conf" } | The parser, in Google's parser language |
 | [witfoo_artifact_samples.jsonl](downloads/witfoo_artifact_samples.jsonl){ download="witfoo_artifact_samples.jsonl" } | 13 synthetic sample artifacts, one per line, that cover every mapping path |
 
-## How the data flows
+### How the data flows
 
 ```text
 devices ──syslog / API──▶ Conductor (parse + deduplicate)
@@ -68,7 +186,7 @@ accepts text in front of the JSON object, such as a syslog header that a
 collector adds. It does not accept the artifact wrapped inside another JSON
 object, such as a whole HEC event.
 
-## Prerequisites
+### Prerequisites
 
 !!! note "Vendor Requirements"
     A Google SecOps tenant, with rights to create custom log types and parsers,
@@ -85,7 +203,7 @@ object, such as a whole HEC event.
       ask for a client certificate (mutual TLS off). The Splunk exporter has no
       setting for a private CA or a client certificate.
 
-## Step 1: Create the custom log type
+### Step 1: Create the custom log type
 
 Google's steps are in
 [Request prebuilt and create custom log types](https://docs.cloud.google.com/chronicle/docs/event-processing/request-log-type).
@@ -99,7 +217,7 @@ Google's steps are in
    `WITFOO_ARTIFACT_CUSTOM`.
 4. Wait 10 minutes before you point a feed or collector at it.
 
-## Step 2: Add the parser
+### Step 2: Add the parser
 
 Google's steps are in
 [Configure custom parsers](https://docs.cloud.google.com/chronicle/docs/event-processing/configure-custom-parsers).
@@ -116,7 +234,7 @@ Google's steps are in
    [Expected results for the samples](#expected-results-for-the-samples).
 5. Submit the parser.
 
-## Step 3: Configure Bindplane
+### Step 3: Configure Bindplane
 
 1. Add a source that receives what the Conductor exporter sends:
     - for the **Splunk** exporter, a Splunk HTTP Event Collector (HEC)
@@ -130,7 +248,7 @@ Google's steps are in
 3. Make sure the raw log that reaches SecOps is the artifact JSON. For HEC, that
    is the event's `event` value, not the whole event.
 
-## Step 4: Configure Conductor
+### Step 4: Configure Conductor
 
 The exporters are on the Conductor UI page **Artifact Exporters**:
 **Conductor Admin > Settings > Pipeline Settings > Artifact Exporters**. See
@@ -142,7 +260,7 @@ The exporters are on the Conductor UI page **Artifact Exporters**:
 3. Click **Sync Changes**. Until you do, nothing you saved, enabled or removed
    reaches the exporter.
 
-### Option A: Splunk (HEC)
+#### Option A: Splunk (HEC)
 
 | Field | Value |
 |-------|-------|
@@ -160,7 +278,7 @@ When the health check does not answer HTTP 200, the exporter sends nothing in
 that run and reports an error. The Splunk exporter has no **Export Type** or
 OCSF setting: it always sends the artifact JSON.
 
-### Option B: Syslog (UDP, TCP, TLS)
+#### Option B: Syslog (UDP, TCP, TLS)
 
 | Field | Value |
 |-------|-------|
@@ -175,7 +293,8 @@ OCSF setting: it always sends the artifact JSON.
 
 Use **Artifact**, not **Raw Message**. **Raw Message** sends the original
 vendor log lines, one source product mixed with another, and SecOps would then
-need a separate log type for each source product.
+need a separate log type for each source product. To send the original log lines,
+use the direct exporter in raw mode, which keeps a log type for each stream.
 
 !!! note "Conductor 1.2.0"
     In 1.2.0 the exporter is called **UDP Syslog** and sends over UDP only. Its
@@ -184,9 +303,9 @@ need a separate log type for each source product.
     The settings JSON for 1.2.0 is
     `{"server":"<bindplane-ip>","port":<port>,"export_type":"artifact"}`.
 
-## How the mapping works
+### How the mapping works
 
-### Entities
+#### Entities
 
 | WitFoo | UDM | Notes |
 |--------|-----|-------|
@@ -203,7 +322,7 @@ target. The sshd host, domain controller or VPN concentrator that logged the
 attempt is the thing being logged into. When a status event has no client, the
 observer becomes the principal, because the device is describing itself.
 
-### Network, email, file and vulnerability
+#### Network, email, file and vulnerability
 
 | WitFoo | UDM |
 |--------|-----|
@@ -215,7 +334,7 @@ observer becomes the principal, because the device is describing itself.
 | `filePath` or `fileName`, `fileHash` | `target.file.full_path`, `.names[]`. The hash goes to `.md5`, `.sha1` or `.sha256` by its length |
 | `cve` (a comma-separated list), `cveDescription` | `extensions.vulns.vulnerabilities[].cve_id` / `.description` |
 
-### Detection context (`security_result`)
+#### Detection context (`security_result`)
 
 | WitFoo | UDM |
 |--------|-----|
@@ -225,7 +344,7 @@ observer becomes the principal, because the device is describing itself.
 | `ruleName`, `ruleCategory` | `rule_name`, `category_details` |
 | `attackTechniqueIds[]` | `attack_details.techniques[].id` |
 
-### Metadata and WitFoo context
+#### Metadata and WitFoo context
 
 - `metadata.vendor_name` = WitFoo and `metadata.product_name` = Conductor.
 - `metadata.product_event_type` = `messageType`, and `metadata.product_log_id` = `id`.
@@ -245,7 +364,7 @@ observer becomes the principal, because the device is describing itself.
   region, `witfoo_tag`, `stix_indicator_id`, and `original_message` (the vendor
   log line the artifact was parsed from).
 
-## Event type mapping
+### Event type mapping
 
 Each `messageType` belongs to exactly one group. A group assigns its event type
 only when the fields that UDM requires for it are present. Otherwise the event
@@ -273,7 +392,7 @@ falls down the fallback ladder below, so SecOps never rejects it.
 observer gives `STATUS_UPDATE` with the observer as principal; else
 `GENERIC_EVENT`.
 
-## Expected results for the samples
+### Expected results for the samples
 
 | # | Sample | Expected event type | Key checks |
 |---|--------|---------------------|------------|
@@ -296,7 +415,7 @@ already says `block`, because Conductor turns quarantine into block, so the
 parser gives an UNKNOWN action for this sample and BLOCK in production. The
 sample is kept as it is to show that the parser does not guess.
 
-## Validation checklist
+### Validation checklist
 
 The parser was checked against Google's
 [parser syntax reference](https://docs.cloud.google.com/chronicle/docs/reference/parser-syntax)
@@ -326,7 +445,7 @@ Confirm these items in your tenant's parser preview:
       UDP an artifact must fit in one datagram (about 64 KB). Use TCP, TLS or
       the Splunk exporter for large artifacts.
 
-## Troubleshooting
+### Troubleshooting
 
 | Symptom | What to check |
 |---------|---------------|

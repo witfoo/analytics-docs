@@ -18,6 +18,7 @@ The Exporter Configuration page manages the destinations where processed artifac
 | **S3 Object Storage** | Writes compressed NDJSON objects to S3-compatible object storage |
 | **Azure Blob Storage** | Writes compressed NDJSON blobs to Azure Blob Storage |
 | **Google Cloud Storage** | Writes compressed NDJSON objects to Google Cloud Storage |
+| **Google Security Operations (SecOps)** | Imports artifacts directly into Google SecOps through the Chronicle API (`logs:import`), with no Bindplane, syslog relay or forwarder. See [Google SecOps (Chronicle)](../exporters/google-secops.md) |
 | **SCP Transfer** | Writes files up to a size limit and transfers them over SSH |
 | **Syslog (UDP, TCP, TLS)** | Sends to a syslog server over UDP, TCP or TLS (RFC 5425) |
 | **Local Filesystem** | Writes files up to a size limit to another directory or mount on the same machine |
@@ -40,6 +41,10 @@ A global toggle enables STIX threat intelligence enrichment for all exported art
 ### Filter Configuration
 
 Predicate-based filter rules can be configured to control which artifacts reach each exporter. This allows different destinations to receive different subsets of the artifact stream.
+
+### Multi-Line Fields
+
+In a multi-line field of an exporter settings form, such as a pasted key or the SecOps log type map, Enter starts a new line. Enter in a single-line field saves the form.
 
 ### OCSF 1.8 Export
 
@@ -92,6 +97,8 @@ The syslog exporter sends each artifact to a syslog receiver over UDP, TCP or TL
 
 TLS is always version 1.2 or later and always verifies the server's certificate and name; there is no setting to skip the check. A field that does not apply to the chosen protocol is refused when you save.
 
+**Raw Message** sends the artifact's message. For Microsoft Entra ID Protection, Microsoft Entra Directory Audit, Microsoft Defender Incident, Winlogbeat ECS, VMware addvob, VMware applmgmt, apt-daily and the two VMware parsers for ESXi snutil and NSX davim, the message is the log as received, so **Raw Message** sends the original text. Artifacts parsed before 1.2.2 are not rewritten. See [The artifact's message](../signal-parser.md#the-artifacts-message).
+
 !!! info "Upgrading from 1.2.0"
     - An existing UDP syslog exporter keeps working unchanged: a setting saved before 1.2.1 has no protocol and is read as UDP.
     - A UDP syslog exporter whose **Server** is a host name now sends to the address that name resolves to. Before 1.2.1 a host name was not resolved: the datagrams went to the Conductor host itself, or, with **Source Masquerading** on, every message failed. An exporter set up with an IP address is not affected.
@@ -101,7 +108,7 @@ TLS is always version 1.2 or later and always verifies the server's certificate 
 
 #### Forwarding to Google Security Operations (SecOps)
 
-Google SecOps takes syslog through a forwarder (the SecOps forwarder, or Bindplane) that you run in your network.
+The simplest way to send to Google SecOps is the **Google Security Operations (SecOps)** exporter, which imports artifacts through the Chronicle API with no forwarder: see the [Google SecOps (Chronicle)](../exporters/google-secops.md) guide. The steps below are for a site that prefers to send syslog through a forwarder (the SecOps forwarder, or Bindplane) that you run in your network.
 
 To map the artifacts to UDM, add WitFoo's custom parser in SecOps: see the [Google SecOps (Chronicle)](../exporters/google-secops.md) guide, which also covers sending through the **Splunk** exporter.
 

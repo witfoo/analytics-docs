@@ -13,6 +13,17 @@ WitFoo Analytics is a containerized security analytics platform deployed via Doc
 !!! warning "Hardware Requirements"
     Minimum hardware depends on the deployment role. See the [WFA Deployment](wfa.md) page for per-role specifications. An Analytics AIO + Conductor node needs at least 6 CPUs, 28 GB RAM and 200 GB of disk; an Analytics AIO node needs at least 4 CPUs, 20 GB RAM and 200 GB of disk.
 
+## Upgrading to 1.2.2
+
+Release 1.2.2 has changes to read before you upgrade:
+
+- **Compliance scores** on nine frameworks can fall once Intel's product data is deployed, and HIPAA and MITRE ATT&CK read 0% with every control unmet on an appliance with managed nodes. See [Compliance scores](../reference/upgrade-1.2.2.md#compliance-scores).
+- **Scripts and integrations** that read the MCP `get_compliance_status` result as a number must accept `null`; anything that scrapes `GET /incident-engine/metrics` through the reverse proxy now gets 404; filters on `microsoft_entra_id`, `generic_log` (Entra ID Protection) and Cloudflare audit entries move to new stream names.
+- **WFA-managed appliances** update the Analytics images to 1.2.2. 1.2.2 builds no WFA package; use WFA 2.5.12, the current release.
+- **One incident engine** for each Data cluster, serving every organization on it.
+
+See [Upgrading to 1.2.2](../reference/upgrade-1.2.2.md) for every step and the known limitations.
+
 ## Upgrading to 1.2.1
 
 Release 1.2.1 has steps to take before you upgrade:
@@ -72,7 +83,7 @@ Browser --> Reverse Proxy (443/8081) --> API (8080) --> Incident Engine (8082)
 
 ### Distributed Architecture
 
-For larger deployments, separate data nodes (Cassandra) from processing nodes (application services).
+For larger deployments, separate data nodes (Cassandra) from processing nodes (application services). Run one incident engine for each Data cluster; it serves every organization on that cluster.
 
 ```text
 Processing Node                    Data Node(s)
@@ -86,7 +97,7 @@ Processing Node                    Data Node(s)
 ```
 
 !!! note "One Processing node per Data cluster"
-    One Analytics Processing node per organization and Data cluster is supported in 1.2.0.
+    One Analytics Processing node for each Data cluster is supported in 1.2.0; it serves every organization on that cluster.
 
 ## Service Overview
 
@@ -192,7 +203,9 @@ The reverse-proxy automatically applies 7 OWASP security headers to all response
 - [Monitoring](monitoring.md) -- Prometheus metrics, Grafana dashboards, and alerting
 - [TLS Configuration](tls.md) -- HTTPS setup and certificate management
 - [Conductor Pipeline](conductor.md) -- Log collection and signal processing
+- [Air-Gap and Offline Mode](air-gap.md) -- What offline mode does and does not cover
 - [Updating and Rolling Back an Appliance](update-rollback.md) -- Snapshot, update, check, and roll back
 - [Where the Appliance Keeps Its Keys](appliance-keys.md) -- Where an appliance stores its keys and how to protect them
-- [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) -- Steps before and after the upgrade
+- [Upgrading to 1.2.2](../reference/upgrade-1.2.2.md) -- Steps before and after the upgrade
+- [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) -- Steps for upgrading from 1.2.0
 - [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md) -- Steps for upgrading from 1.1.x

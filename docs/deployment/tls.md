@@ -47,7 +47,7 @@ Other rules:
 - Set the list to the load balancer's own address. Until it is declared, every client behind the load balancer shares one failed-authentication count on the MCP endpoint (`/mcp`).
 
 !!! warning "Re-running `wfa configure` or `wfa fetch` drops `trusted_proxies`"
-    A re-run of `wfa configure` or `wfa fetch` (including `wfa configure --license-file`) writes `node.json` without `trusted_proxies`. Add it again after each re-run, then run `sudo wfa restart`.
+    A re-run of `wfa configure` or `wfa fetch` writes `node.json` without `trusted_proxies`. Add it again after each re-run, then run `sudo wfa restart`.
 
 ### Behind Cloudflare (off by default)
 

@@ -50,6 +50,9 @@ Builds an eight-slide deck in the WitFoo board template from WitFoo's latest exe
 !!! note "On a read-only connection"
     In 1.2.0, a work unit's response tasks, notes and assignments, and the list of playbooks, are read through tools that WitFoo marks as able to make changes. An app you approved read-only is refused them. The morning brief and the board briefing then say so in their answer. The incident-response job needs changes allowed. See [When the assistant wants to change something](connect.md#when-the-assistant-wants-to-change-something).
 
+!!! note "Frameworks WitFoo could not measure"
+    On WitFoo Analytics 1.2.2 or later, a framework that WitFoo could not measure comes back with no percentage (`compliance_percent` is `null` and `evaluated` is `false`), and the count of controls met counts only controls above 75% coverage. The audit questionnaire and board briefing jobs in this kit (version 1.0) tell your assistant to report each framework's percentage and do not mention this case. Add a sentence to the skill or to your ChatGPT project's instructions: "A framework with no percentage was not evaluated: say so, and never write 0%."
+
 ### Add a skill to Claude
 
 1. In Claude, open **Customize** > **Skills**.

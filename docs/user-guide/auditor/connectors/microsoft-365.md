@@ -75,11 +75,21 @@ If security defaults are off and the Conditional Access policies cannot be read,
 !!! note "After upgrading to 1.2.1"
     The results of these two checks can change at the first Auditor run after the upgrade. Findings stored before the upgrade are unchanged. After a rollback to 1.2.0, the next run judges both checks by the 1.2.0 rule again.
 
+## Password expiration check (1.2.2)
+
+**CIS-M365-1.3.1 — Password expiration policy set to never expire.** CIS asks for passwords that never expire, as NIST SP 800-63B advises against forced rotation when multi-factor authentication protects the account. From 1.2.2 the check passes only when every verified domain has no expiry (a period of 2147483647 days). It fails when any verified domain has a finite period, and the evidence lists each failing domain as `expiring_domains`, for example `b.example (60 days)`. Unverified domains are skipped and counted.
+
+A result that cannot be judged is an error, never a pass: a verified domain that reports no period, a domain whose verification status is not reported, or a domain list longer than one page. The check reads the tenant's domains and needs the Graph permission `Domain.Read.All`. The evidence field `never_expire_domains` counts the domains that pass; before 1.2.2 it counted the failing ones.
+
+!!! warning "After upgrading to 1.2.2"
+    Before 1.2.2 this check was inverted: a tenant that followed the CIS recommendation failed and a tenant with a 90-day period passed. The result flips at the first Auditor run after the upgrade, and so does the score of each framework that maps the check: CIS Controls v8, NIST CSF, NIST 800-53, NIST 800-171, ISO 27001, HIPAA, SOC 2 and CMMC (PCI DSS does not). Findings stored before the upgrade are not changed; the next run supersedes them. After a rollback to 1.2.1, the next run judges the check by the 1.2.1 rule again.
+
 ## Troubleshooting
 
 - **Authentication failed** — verify the client secret and tenant/client ids.
 - **Insufficient privileges** — ensure read-only Graph application permissions are granted with admin consent.
 - **CIS-M365-1.1.1 reports an error** — with security defaults off, the check must read the tenant's Conditional Access policies; ensure the granted Graph permissions allow it.
+- **CIS-M365-1.3.1 reports an error** — a domain did not report a password period or its verification status, the domain list has more than one page, or the Graph permission `Domain.Read.All` is missing.
 - **Secret expired** — rotate the Entra client secret and update the connector.
 
 ---

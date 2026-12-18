@@ -2,6 +2,65 @@
 
 Version history for WitFoo products.
 
+## v1.2.2 (2026-12-18)
+
+Maintenance and security release that follows 1.2.1. Compliance scores can change (a product earns control credit only for what its own events show), "controls met" now means one thing everywhere, the incident engine no longer makes a database round trip with a distributed lock for every artifact, and the Conductor gains a Google Security Operations (SecOps) exporter and sources for Darktrace, Windows DNS, Tenable and Cloudflare audit logs. Read **Action required** below before you upgrade. Upgrade from 1.2.1; ships with **Conductor 1.12.0** and **Console 1.11.0**, with Intel 1.0.4, Licensing 1.1.2, MCP relay 1.1.2, Parsers 1.2.4 and Reporter 1.1.1; WFA 2.5.12 is released separately and 1.2.2 builds no WFA package. The steps, the changes that need no action, rollback and the known limitations are in [Upgrading to 1.2.2](upgrade-1.2.2.md). [Full release notes.](https://github.com/witfoo/release-notes/blob/main/releases/1.2.2.md)
+
+### Action required
+
+- **Compliance scores** — scores on CIS Controls v8, CIS Controls v7, ASD Essential Eight, CMMC Level 3, NIST CSF, NIST 800-53, NIST 800-171, ISO 27001 and PCI DSS 4.0 can fall once Intel's product data is deployed to the appliance; three products Intel adds in 1.2.2 (Darktrace, Windows DNS Server and Tenable Cloud Security) carry credits of their own once WitFoo's follow-up product data update has reached the appliance, and can then raise a score. See [Compliance scores](upgrade-1.2.2.md#compliance-scores) before you report a score. HIPAA and MITRE ATT&CK read 0% with every control unmet on an appliance with managed nodes, where 1.2.1 read N/A.
+- **MCP `get_compliance_status`** — `compliance_percent` is `null`, with `evaluated` set to `false`, for a framework that nothing could be measured for. A script that reads the value as a number must accept `null`.
+- **The incident engine's metrics** — `GET /incident-engine/metrics` through the reverse proxy now answers 404. On Docker Compose, read them on the incident engine's own port; on a WFA appliance that port is not published on the host.
+- **Stream names** — Entra user and device records move to `microsoft_entra_inventory`, Entra ID Protection records to `microsoft_entra_id_protection` and Cloudflare audit entries to `cloudflare_audit`. A filter or exporter predicate on an old stream name stops matching new records. Reporter recognizes products for these new streams only after a later WitFoo-side update of its product data, so a source whose only records moved can show a lower compliance score until then.
+- **Queued node pushes** — the Console expires every queued push that holds the fourteen fields the 1.2.1 form always sent. Push again if you still need one.
+- **One incident engine** for each Data cluster, serving every organization on it.
+
+### Reports
+
+- **Compliance scoring** — a product earns control credit only for what its own events show, so scores on nine frameworks can fall. A framework nothing could be measured for reads "not evaluated" instead of a failing 0%; the WitFoo Readiness Score keeps its number and says so.
+- **Controls met** — a control counts as met only when its coverage is above 75%, on the Compliance page, in the MCP connector, in Top Control Gaps, in AI Analysis and for AI clients connected through MCP.
+- **Failing audit checks** — the Compliance page shows "Failing audit checks: N" beside each control, and `GET /v1/audit/findings/summary` returns `by_control`. They are not part of a control's status or the framework score.
+- **CMMC Level 2** reads the same controls met as NIST 800-171, where your Intel data includes a CMMC Level 2 framework.
+- **Auditor** — the Microsoft 365 password-expiry check (CIS 1.3.1) is no longer inverted: it passes only when every verified domain has passwords that never expire.
+- **Dashboard widgets** show "Not evaluated yet" for unmeasured data, and a widget that orders by the figure it shows now orders by it.
+- **Compliance page** — the readiness figure is rounded to one decimal place, control 15 reads "Service Provider Management" and the control-family chart has a clear name.
+
+### Graph processor and incident engine
+
+- **No database round trip for every artifact** — the incident engine remembers recently seen artifacts in memory (10 minutes of the stream) and reads the database only when an artifact matches a rule. See [The incident engine's duplicate guard](upgrade-1.2.2.md#the-incident-engines-duplicate-guard) and the known limitations.
+- **Observation 13 ("No Data Transfer")** no longer matches every node, and the "and" in a node observation's criteria is kept and evaluated.
+
+### Conductor and Console
+
+- **Console 1.11.0: Node Configuration** sends only the fields you set, after a confirmation; the Operational Settings tile is removed; Recent Config Changes says what a push did; the Branch list offers stable, beta, staging, lab and main, with a warning for lab and staging when the Console image includes it. See [Console node settings](upgrade-1.2.2.md#console-node-settings).
+- **Google Security Operations (SecOps) exporter** — a new Conductor exporter that imports artifacts directly into Google SecOps. Off until you add it. See [Google SecOps exporter](upgrade-1.2.2.md#google-secops-exporter).
+- **New and changed sources** — Darktrace (new parser; each model breach forwarded once), Windows DNS Server (new parser), Tenable (opt-in vulnerability findings; new Tenable Cloud Security connector) and Cloudflare (Logpush field names, audit entries in `cloudflare_audit`). Reporter recognizes products for these sources only after a later WitFoo-side update of its product data.
+- **Microsoft Graph** — risky users are pulled hourly instead of every poll, and Entra users and devices daily instead of hourly; the users pull selects more attributes.
+- **Parsers 1.2.4** — two new VMware parsers (NSX ops agent and an ESXi DPU/SmartNIC utility library), and seven parsers keep the original log in the artifact's message.
+
+### Ports and the edge
+
+- **The reverse proxy does not serve the incident engine's metrics** — `GET /incident-engine/metrics` answers 404.
+
+### Security
+
+- **Go 1.26.12** — every Go service is built with it, clearing five published standard-library advisories.
+- **SAML sign-in libraries updated** — the XML and signature libraries behind SAML sign-in are updated; the XML library now caps nesting depth on read and escapes more strictly on write; a very deeply nested SAML document is refused.
+
+### Dependencies
+
+- **Go 1.26.12** and the updated `golang.org/x` libraries.
+- **DOMPurify 3.5.1** in the Analytics web interface.
+
+### Documentation
+
+- **Air-gap and offline mode** — a new page, [Air-Gap and Offline Mode](../deployment/air-gap.md), lists what offline mode does not cover.
+- **Corrections** — the Console configuration generator page names its cipher (AES-GCM under the Console's session encryption key), and the MCP tools guide says what `execute_playbook`, `execute_responder_job` and `update_incident_status` do.
+
+### Upgrade Notes
+
+- **Read the upgrade guide first** — the steps before you upgrade, the changes that need no action, rollback to 1.2.1 and the known limitations are in [Upgrading to 1.2.2](upgrade-1.2.2.md).
+
 ## v1.2.1 (2026-11-30)
 
 Patch release that follows 1.2.0, with security and maintenance changes. While a node has a virus scanner, an attachment can be downloaded only after a scan finds it clean; Analytics notification rules now send notifications; the MCP connector's eight `manage_*` tools are replaced by single-purpose tools; and the Conductor syslog exporter sends over TCP and TLS as well as UDP. Read **Action required** below before you upgrade. Upgrade from 1.2.0; ships alongside **WFA 2.5.8**, **Conductor 1.11.0** and **Console 1.10.1**, with Intel 1.0.3, Licensing 1.1.1, MCP relay 1.1.1 and Parsers 1.2.2. The steps, the changes that need no action, rollback and the known limitations are in [Upgrading to 1.2.1](upgrade-1.2.1.md). [Full release notes.](https://github.com/witfoo/release-notes/blob/main/releases/1.2.1.md)

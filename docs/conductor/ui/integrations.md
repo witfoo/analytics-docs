@@ -16,6 +16,7 @@ The Integration Management page configures pull-based API integrations for the S
 | Google Cloud | Google Cloud SCC, GCP VPC Flow Logs |
 | Oracle Cloud | OCI VCN Flow Logs |
 | Cloudflare | Cloudflare |
+| Darktrace | Darktrace |
 | Cisco | AMP, Duo, Meraki, Secure Access, Umbrella |
 | CrowdStrike | Falcon |
 | Palo Alto | Cortex |
@@ -28,7 +29,7 @@ The Integration Management page configures pull-based API integrations for the S
 | Okta | Okta |
 | Splunk | Splunk (search-based collection) |
 | Stealthwatch | Stealthwatch |
-| Tenable | Tenable |
+| Tenable | Tenable, Tenable Cloud Security |
 | DNS | DNS Zone Transfer |
 | Monitoring | SNMP Monitoring Poller, HTTP/HTTPS Monitor |
 
@@ -50,6 +51,14 @@ Seven pull connectors are new, each with its own form on this page:
 
 The four flow-log connectors summarize flow records into network conversations with the same flow engine as the NetFlow/IPFIX collector on the [Log Servers](log-servers.md) page.
 
+### New in 1.2.2
+
+One pull connector is new, with its own form on this page:
+
+| Connector | Guide |
+|-----------|-------|
+| Tenable Cloud Security | [Tenable Cloud Security](../integrations/tenable-cloud-security.md) |
+
 ## Configuration
 
 Each integration has a dedicated settings form with vendor-specific fields:
@@ -70,6 +79,7 @@ SNMP Monitoring Poller and HTTP/HTTPS Monitor forms also have a **Poll Interval
 | Field | Used By |
 |-------|---------|
 | API Key / Token | CrowdStrike, Mimecast, Netskope, Okta, Tenable, Cloudflare |
+| Service account secret | Tenable Cloud Security |
 | Client ID / Client Secret | Microsoft, Cisco Duo, Cisco AMP, Proofpoint |
 | Tenant ID | Microsoft integrations |
 | Workspace ID | Microsoft Sentinel |
@@ -84,6 +94,15 @@ SNMP Monitoring Poller and HTTP/HTTPS Monitor forms also have a **Poll Interval
 
 !!! warning "Upgrade separate Conductors with Analytics"
     A Conductor on 1.1.5 or older sending to 1.2.0 Analytics keeps only about one record per page or poll for Azure Security, Microsoft Sentinel, Cisco AMP, Cisco Umbrella, Cisco Meraki, Splunk and Stealthwatch. Upgrade every Conductor at the same time as Analytics or before it.
+
+## Connector Changes in 1.2.2
+
+- **Tenable** — The connector can collect vulnerability findings every hour. The option is off by default. See [Tenable](../integrations/tenable.md).
+- **Tenable Cloud Security** — A new pull connector for cloud posture findings, every 15 minutes. See [Tenable Cloud Security](../integrations/tenable-cloud-security.md).
+- **Darktrace** — The connector forwards each model breach once, and a new parser reads model breaches and Cyber AI Analyst incidents (the incident leg is off until you tick the box). See [Darktrace](../integrations/darktrace.md).
+- **Cloudflare** — The connector names its fields as Cloudflare's own Logpush logs do, and account audit entries move to the stream `cloudflare_audit`. See [Cloudflare](../integrations/cloudflare.md).
+- **Azure Security** — Risky users are pulled hourly instead of on every poll, and Entra users and devices daily instead of hourly. See [Azure Security](../integrations/azure-security.md).
+- **Enter in a settings form** — In a multi-line field of an integration or exporter settings form, Enter now starts a new line. Enter in a single-line field still saves the form.
 
 ## Status Tracking
 

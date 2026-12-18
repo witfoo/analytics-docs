@@ -141,8 +141,8 @@ security data.
     not want them sent, contact WitFoo support before you point the sensor at
     Conductor.
     A licensed appliance that is not in Offline mode also asks WitFoo for
-    queued support jobs every 60 seconds; the released version has no setting
-    specific to that channel.
+    queued support jobs every 60 seconds; `wfa staff-jobs off` stops
+    those jobs (see the [WFA CLI Reference](../wfa-cli.md#wfa-staff-jobs)).
 
 ---
 

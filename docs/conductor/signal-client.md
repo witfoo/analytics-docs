@@ -41,7 +41,7 @@ Integrations are managed through the [Conductor UI Integrations page](ui/integra
 
 ## Supported Integrations
 
-Signal Client supports all 39 API-based integrations listed on the [Integration Management](ui/integrations.md) page, spanning endpoint, cloud, network, identity, email, SIEM, infrastructure, and vulnerability management categories.
+Signal Client runs the pull connectors listed in the [Integration Catalog](../reference/integration-catalog.md), which holds the count for each release, and on the [Integration Management](ui/integrations.md) page, spanning endpoint, cloud, network, identity, email, SIEM, infrastructure, and vulnerability management categories.
 
 For vendor-specific setup instructions, see the [Integration Guides](integrations/index.md).
 

@@ -98,18 +98,36 @@ Each remote management action creates a job that can be tracked in real-time:
 
 ## Node Settings and Recent Config Changes
 
-A node's **Settings** tab has two forms, **Node Configuration** and **Operational Settings**, and a **Recent Config Changes** table that shows whether the node acknowledged its recent configuration pushes.
+A node's **Settings** tab has one form, **Node Configuration**, and a **Recent Config Changes** table that shows whether the node acknowledged its recent configuration pushes. Staff users can see the table; applying a change needs ORG_ADMIN or above.
+
+The **Operational Settings** form was removed in Console 1.11.0, because no version of WFA applies operational settings. The Console API answers a push to `/api/v1/nodes/:uuid/config/operational` with `400` and the code `operational_settings_unsupported`, and stores and sends nothing.
+
+### Node Configuration
+
+The Console cannot read a node's current `node.json`, so the form cannot show the node's current values. Every field starts as **Keep current (not sent)** (number fields start empty). Only the fields you set are sent; every other field on the node keeps its value.
+
+1. Set the fields you want to change. The form has Auto Update, Branch, Profile, Offline Mode, Client Port, Leaf Port, Max Data (MB), Local Port, Local Metrics, Export Metrics, Reverse Proxy Port and Disable TLS. The Branch list offers `stable`, `beta`, `staging`, `lab` and `main`, and choosing `lab` or `staging` shows a pre-release warning when the Console image includes it; the Profile list offers `production` and `development`. The form no longer has Reverse Proxy Protocol or Artifact Retention, because no service on the node reads them.
+2. Select **Apply Node Config**. It stays disabled until you have set a field, and while a number is outside its range.
+3. Check the confirmation. It lists exactly the keys and values that will be sent, says whether they are sent now (the node is connected) or wait until the node connects, and reminds you that every change except Auto Update takes effect only when the node's WFA service next starts. Select **Send to node** to send them, or **Cancel** to send nothing.
+
+While a push is still queued for a node that is not connected, a second push from the same operator is merged into it, and the later value of a key wins.
 
 ### Recent Config Changes
 
-The table lists the node's pushes that are still pending or sent, and its ten most recently settled pushes. A settled push shows one of these outcomes:
+The table lists the node's pushes that are still pending or sent, and its ten most recently settled pushes. A push that is queued or sent and not yet acknowledged reads **Pending** or **Sent**. A settled push shows one of these outcomes:
 
 | Status | Meaning |
 | --- | --- |
-| **Applied** | The node applied the push |
-| **Applied, with a warning** | The node wrote the configuration but reported a problem, for example that its automatic-update setting could not be applied to the host. The warning's text is shown in amber beside the status |
-| **Failed** | The node could not apply the push |
+| **Applied** | An Auto Update push that the node acknowledged with WFA 2.5.9 or later and nothing to report. WFA 2.5.9 and later name their version in every acknowledgement and report the result of the host step; earlier versions do not |
+| **Saved on node - takes effect after restart** | The node wrote the fields to `node.json`. Every field except Auto Update takes effect when the node's WFA service next starts |
+| **Saved on node; not configured on the host** | The node wrote Auto Update to `node.json` but could not set up automatic updates on the host. The node's reason is shown in amber beside the status |
+| **Saved on node; host result not reported by this agent version** | An Auto Update push to a node on WFA 2.5.8 or earlier. Those versions do not say whether the host step worked, so such a push never reads **Applied** |
+| **Saved on node; host result not confirmed** | The node sent text about the host step that the Console does not recognize. The text is shown beside the status |
+| **auto_update applied; other fields take effect after restart**, **auto_update not configured on the host; other fields take effect after restart** | A push that carried Auto Update and other fields |
+| **Not applied (not supported by the node)** | An Operational Settings push made before Console 1.11.0. No service on the node applies operational settings |
+| **Failed** | The node could not apply the push. The reason is shown beside the status |
 | **Not resent (sent before upgrade)** | The push was sent before the Console was upgraded and never acknowledged, so it was expired at the upgrade instead of being sent again |
+| **Expired at upgrade (not resent)** | The Console expired the push at an upgrade and will not send it. The Console did not record whether the node received it before the upgrade, so push the change again if you still want it |
 
 While a listed push is pending or sent, the table refreshes every 5 seconds, for up to 2 minutes after the page opens or after the last push.
 
@@ -117,15 +135,17 @@ Delivery rules:
 
 - **Pushes made while the node's configuration helper restarts** are delivered when the helper reconnects. If a newer change of the same kind was pushed in the meantime, only one change of that kind is resent at each reconnection, normally the newer one. A resent push does not overwrite a setting that a newer push, already confirmed by the node, carries, but it can overwrite a change made on the node itself since that push (in `node.json` or with `wfa configure`).
 - **Pushes left sent with no acknowledgement at the upgrade** are marked expired by a one-time migration and are not resent. They show as **Not resent (sent before upgrade)**. Pending, applied and failed pushes are not changed by the migration.
-- **A push whose configuration was written but whose automatic-update setting could not be applied** is recorded as applied, with the reason kept, so a newer push is not undone when the node reconnects. It shows as **Applied, with a warning**.
+- **A push whose configuration was written but whose automatic-update setting could not be applied** is recorded as applied, with the reason kept, so a newer push is not undone when the node reconnects. It shows as **Saved on node; not configured on the host**.
+- **Queued pushes from the 1.2.1 form are expired at the upgrade to Console 1.11.0.** The 1.2.1 form always sent all fourteen fields from fixed starting values. At its first start, Console 1.11.0 expires every queued (pending or sent) push that holds exactly those fourteen fields, and every queued Operational Settings push, so a node that reconnects is not reset to the form's values. A deliberate fourteen-field push that you made through the API is expired too: push it again. Each expiry is written to the audit log.
 
 The config status endpoint, `GET /api/v1/nodes/:uuid/config/status`, also returns the node's ten most recently settled pushes (applied, failed or not resent), not only pending and sent ones. Update anything that reads that endpoint and expects only unsettled pushes.
 
-!!! warning "Known limitations of the node settings forms"
-    - **Node Configuration** does not load the node's current settings. Each time the Settings tab is opened, its fields show the same fixed starting values, and **Apply Node Config** sends all fourteen of them, so applying a change to one field also writes every other field to the node with the value shown on the form. The Branch list offers only Stable and Beta, and the Profile list only Production and Development. A change applied from the form is written to the node's `/witfoo/configs/node.json`; apart from Auto Update, it does not take effect before the node's WFA service restarts.
-    - **Operational Settings**: **Apply Operational Settings** changes nothing on the node. The node acknowledges the push without applying it, so Recent Config Changes can show it as **Applied**.
+!!! warning "Known limitations of the node settings form"
+    - The **Node Configuration** form does not load the node's current settings, so it cannot show them. It sends only the fields you set, so one change does not write the other fields.
+    - A change applied from the form is written to the node's `/witfoo/configs/node.json`. Apart from Auto Update, it takes effect when the node's WFA service next starts: use **Restart** under **Node actions**, or run `wfa restart` on the node. A **Pull images** or **Upgrade** job keeps the node's earlier Branch and Offline Mode values until the WFA helper itself restarts.
+    - An Auto Update push to a node on WFA 2.5.8 or earlier never reads **Applied**, because those versions do not report the result of the host step. It reads **Saved on node; host result not reported by this agent version**.
 
-    To change a single node setting, edit it in `/witfoo/configs/node.json` on the node as root and run `wfa restart`. This stops and recreates every container on the node. If the edited file is not valid JSON, the WFA service does not start, so check the file before restarting.
+    To change a setting that the form does not offer, edit it in `/witfoo/configs/node.json` on the node as root and run `wfa restart`. This stops and recreates every container on the node. If the edited file is not valid JSON, the WFA service does not start, so check the file before restarting.
 
 ## Best Practices
 

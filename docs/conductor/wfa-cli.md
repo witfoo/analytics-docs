@@ -1,6 +1,6 @@
 # WFA CLI Reference
 
-The `wfa` command-line tool manages WitFoo Appliances. All commands require `sudo`. This page describes WFA 2.5.7. WitFoo Analytics 1.2.1 ships with WFA 2.5.8, whose commands can differ in detail from this page. The commands of WFA 2.5.7 are those of WFA 2.5.3, the release that shipped with WitFoo Analytics 1.2.0, with two additions: `wfa mcp-relay sign-in` (WFA 2.5.5 and later) and `wfa images --pull` (WFA 2.5.7 and later).
+The `wfa` command-line tool manages WitFoo Appliances. All commands require `sudo`. This page describes WFA 2.5.7 and, where it says so, 2.5.12. WFA is released separately from WitFoo Analytics, and other WFA releases can differ in detail from this page. The commands of WFA 2.5.7 are those of WFA 2.5.3, the release that shipped with WitFoo Analytics 1.2.0, with two additions: `wfa mcp-relay sign-in` (WFA 2.5.5 and later) and `wfa images --pull` (WFA 2.5.7 and later).
 
 !!! warning "Never run `wfad --version`"
     `wfad` is the WFA daemon, not a command-line tool. Running `wfad --version` starts a second daemon. To read the installed version, run `sudo wfa version`, `rpm -q wfa` or `dpkg -s wfa`.
@@ -31,6 +31,8 @@ After you confirm, the wizard writes `node.json` with mode `0600`, starts `wfad`
 ```bash
 sudo wfa configure
 ```
+
+`sudo wfa configure --license-file <bundle>` verifies a signed offline license bundle and merges its organization, product, tier and `offline_mode` into an existing `node.json`, or writes a skeletal one with no role, no appliance ID and no secrets; the 2.5.12 build carries no WitFoo signing key for it, so it refuses every bundle (see [Air-Gap and Offline Mode](../deployment/air-gap.md#commissioning-an-appliance)).
 
 Re-running `wfa configure` keeps the MCP settings in `node.json` and your staff-jobs choice, but not `trusted_proxies`. See [WFA Configure Wizard](../getting-started/wfa-configure.md).
 
@@ -229,7 +231,7 @@ Generates a comprehensive support bundle with 19 diagnostic categories:
 | Disk Usage | Filesystem utilization |
 | Hosts File | `/etc/hosts` contents |
 | Users | System user list |
-| Var Log | Regular files under `/var/log` (500 MB limit); what was left out is listed in `COLLECTION-MANIFEST.txt` |
+| Var Log | Regular files under `/var/log` (128 MiB limit before compression, the last 16 MiB of any one file); what was left out is listed in `COLLECTION-MANIFEST.txt` |
 | Node Config | `/witfoo/configs/node.json`, with credentials masked |
 | Cassandra | nodetool (describecluster, ring, info, status, tablestats), CQL schema |
 | Netstat | Network connections |
@@ -243,7 +245,7 @@ Generates a comprehensive support bundle with 19 diagnostic categories:
 
 Output: `support-{org_id}-{timestamp}.zip`
 
-The bundle uploads to WitFoo Intel (`intel.witfoo.com`) with the appliance's license key. Without a license, the file is saved locally. Support packs mask the MCP relay's handle and credential.
+The bundle uploads to WitFoo Intel (`intel.witfoo.com`) with the appliance's license key. Without a license key in `node.json`, the pack is built but not uploaded, and a copy is saved in the directory you ran the command from. Support packs mask the MCP relay's handle and credential.
 
 ```bash
 sudo wfa support
@@ -271,7 +273,7 @@ sudo wfa certs --accept-peer <host:port>
 
 ## `wfa images`
 
-Offline container image management for air-gapped deployments.
+Offline container image management for air-gapped deployments. See [Air-Gap and Offline Mode](../deployment/air-gap.md) for what offline mode does and does not cover.
 
 List required images and their local availability:
 
@@ -306,6 +308,8 @@ sudo wfa images --load
     2. Transfer `/witfoo/images/{role}-images.tar` to the air-gapped node (USB, SCP, etc.)
     3. On the air-gapped node: `sudo wfa images --load`
     4. Start services: `sudo wfa start`
+
+    The archive must come from a connected node of the same role, and in WFA 2.5.12 `sudo wfa images --load` is the only thing that loads it: the service does not load the archive by itself at start. With offline mode on, WFA does not pull the virus scanner image (`clamav/clamav:1.4`) from Docker Hub, so the image has to be in this archive or already in the local Docker image store.
 
 ## `wfa start`
 

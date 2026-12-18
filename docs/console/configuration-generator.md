@@ -174,7 +174,7 @@ Generate and deliver the configuration via a secure URL.
 
 **Generation Process:**
 
-1. Configuration is encrypted at rest using AES-256-GCM
+1. The stored configuration is encrypted at rest using AES-GCM, under the Console's session encryption key
 2. A single-use URL is generated with 72-hour expiration
 3. The token is hashed before storage (plaintext not retained)
 4. Rate limiting (10 downloads per token) is applied
@@ -218,7 +218,7 @@ The Configuration Generator implements multiple layers of security to protect se
 
 | Layer | Implementation | Benefit |
 | --- | --- | --- |
-| **Encryption at Rest** | AES-256-GCM encryption of configuration files | Protects data if database is compromised |
+| **Encryption at Rest** | AES-GCM encryption of the stored configuration, under the Console's session encryption key | Protects data if database is compromised |
 | **Token Hashing** | Tokens stored as SHA-256 hashes, not plaintext | Even Console administrators cannot retrieve tokens |
 | **Admin Password** | Collected locally on appliance, never sent to Console | Admin credentials never traverse network |
 | **Audit Logging** | All configuration generation/downloads logged with timestamp and IP | Forensic trail for security reviews |
@@ -381,7 +381,7 @@ Once `wfa fetch` completes:
     
     - **Audit Trail:** Enable Console audit logging to track all configuration generations. Review logs periodically for unauthorized access attempts.
     
-    - **Air-Gapped Networks:** For disconnected deployments, use the `wfa configure` command instead of `wfa fetch`. Configuration Generator requires HTTPS connectivity to the Console.
+    - **Air-Gapped Networks:** For disconnected deployments, use the `wfa configure` command instead of `wfa fetch`. Configuration Generator requires HTTPS connectivity to the Console. See [Air-Gap and Offline Mode](../deployment/air-gap.md).
 
 ## Troubleshooting
 

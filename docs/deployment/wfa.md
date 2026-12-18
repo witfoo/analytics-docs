@@ -66,9 +66,9 @@ The MCP settings in `node.json` (`mcp_http_enabled`, `mcp_exposure_enabled`, `mc
 
 ## Current Version
 
-**WFA 2.5.8** is the WFA release that ships with WitFoo Analytics 1.2.1. WFA 2.5.5 is the earliest release you can install; the changes and settings below need WFA 2.5.1 or later. WFA 2.5.4 and later also tighten the file permissions of the appliance's keys and configuration. WFA 2.5.0 was published briefly and withdrawn: it reduced the database's memory on many appliances and could stop it under heavy load. 2.5.1 restores it.
+**WFA 2.5.12** is the current WFA release; WitFoo Analytics 1.2.2 builds no WFA package, so WFA is released on its own. WFA 2.5.5 is the earliest release you can install; the changes and settings below need WFA 2.5.1 or later. WFA 2.5.4 and later also tighten the file permissions of the appliance's keys and configuration. WFA 2.5.0 was published briefly and withdrawn: it reduced the database's memory on many appliances and could stop it under heavy load. 2.5.1 restores it.
 
-Upgrade the Analytics images to 1.2.1 and install WFA 2.5.8 or later. See [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md) for the steps to take before you upgrade, and [Updating and Rolling Back an Appliance](update-rollback.md) for taking a snapshot first, and for what restoring it does and does not roll back. If you are upgrading from 1.1.x, also read [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md).
+Upgrade the Analytics images to 1.2.2 and install WFA 2.5.12. See [Upgrading to 1.2.2](../reference/upgrade-1.2.2.md) (and, from 1.2.0, [Upgrading to 1.2.1](../reference/upgrade-1.2.1.md)) for the steps to take before you upgrade, and [Updating and Rolling Back an Appliance](update-rollback.md) for taking a snapshot first, and for what restoring it does and does not roll back. If you are upgrading from 1.1.x, also read [Upgrading to 1.2.0](../reference/upgrade-1.2.0.md).
 
 WFA 2.5.1 and later change the appliance in these ways:
 
@@ -88,7 +88,7 @@ WFA 2.5.1 and later change the appliance in these ways:
 - **RHEL.** On RHEL, auto-update forces a metadata refresh, and turning auto-update off removes the units earlier releases wrote. `logrotate.service` reports failed every hour on RHEL nodes because WFA keeps a backup of the rsyslog rotation file in `/etc/logrotate.d`; logs are still rotated.
 
 !!! warning "Re-running `wfa configure` or `wfa fetch` drops `trusted_proxies`"
-    A re-run of `wfa configure` or `wfa fetch` (including `wfa configure --license-file`) keeps the MCP settings but writes `node.json` without `trusted_proxies`. Add `trusted_proxies` again after each re-run, then run `sudo wfa restart`.
+    A re-run of `wfa configure` or `wfa fetch` keeps the MCP settings but writes `node.json` without `trusted_proxies`. Add `trusted_proxies` again after each re-run, then run `sudo wfa restart`.
 
 !!! warning "A Console behind a load balancer"
     On a Console behind a load balancer, add the load balancer's addresses to `trusted_proxies` in `/witfoo/configs/node.json` and run `sudo wfa restart` **before** you upgrade to 1.2.1. Until you do, every node that registers through the load balancer shares one registration and configuration request budget, so nodes can be delayed registering. See [TLS Configuration](tls.md#load-balancers-and-trusted-proxies).

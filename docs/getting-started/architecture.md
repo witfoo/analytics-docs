@@ -277,11 +277,11 @@ flowchart TD
 | 5044, 5045 | TCP | Signal Server | All interfaces | Beats (5044 with TLS, 5045 without) |
 | 2055 | UDP | Signal Server | All interfaces | NetFlow v5/v7/v9 and IPFIX, on Conductor and AIO + Conductor nodes; off until enabled under **Log Servers** |
 
-The api (8080), incident-engine (8082), dispatcher (8003) and UI (3000) ports are not published on the host. Reach them through the reverse proxy.
+The api (8080), incident-engine (8082), dispatcher (8003) and UI (3000) ports are not published on the host. Reach them through the reverse proxy. The one exception is the incident engine's Prometheus endpoint: the reverse proxy does not forward it, and `GET /incident-engine/metrics` (and any path beneath it) answers `404`. Other `/incident-engine/` paths are forwarded as before.
 
 ### Docker Compose
 
-On Docker Compose, `INTERNAL_LISTEN_IP` (default `127.0.0.1`) publishes the internal services: NATS (4222, 8222), the api (8080), incident-engine (8082), the dispatcher (8003), the UI (3000), Prometheus (9090) and Grafana (3001). `LISTEN_IP` publishes Cassandra (9042, 9160), the artifact receiver (8090, 8443) and the edge (443, 8081).
+On Docker Compose, `INTERNAL_LISTEN_IP` (default `127.0.0.1`) publishes the internal services: NATS (4222, 8222), the api (8080), incident-engine (8082), the dispatcher (8003), the UI (3000), Prometheus (9090) and Grafana (3001). `LISTEN_IP` publishes Cassandra (9042, 9160), the artifact receiver (8090, 8443) and the edge (443, 8081). The reverse proxy does not forward the incident engine's metrics, so read them on port 8082 of `INTERNAL_LISTEN_IP`.
 
 The compose files do not publish 2055/udp. To receive NetFlow on a compose stack, add `2055:2055/udp` to the signal server's ports.
 

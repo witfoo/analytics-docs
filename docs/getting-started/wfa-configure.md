@@ -40,7 +40,7 @@ The broker ports (client port 4223, leaf port 4443, maximum data 1024 MB) and th
 
 ## Step 1: License Configuration
 
-A WitFoo license is required to pull container images and activate services. The organization ID and organization name are assigned from the license; the wizard does not ask for them.
+A WitFoo license is required to pull container images and activate services. The wizard checks it with `licensing.witfoo.com`; `wfa configure --license-file <bundle>` is the offline alternative, but WFA 2.5.12 carries no WitFoo signing key and refuses every bundle (see [Air-Gap and Offline Mode](../deployment/air-gap.md#commissioning-an-appliance)). The organization ID and organization name are assigned from the license; the wizard does not ask for them.
 
 **Every deployment**, cloud marketplace instances (AWS, Azure, Google Cloud) included, shows this menu:
 
@@ -203,13 +203,13 @@ Enable auto update? (y/n) [y]:
 ```
 
 - **Local metrics** — Expose a local Prometheus metrics endpoint and Grafana dashboards for monitoring node performance.
-- **Offline mode** — Prevent this node from making any outbound internet connections. Only enable this for air-gapped or isolated environments. It disables auto-updates, cloud licensing, Intel API sync and CyberGrid.
+- **Offline mode** — Sets `offline_mode` in `node.json`. Only WFA's node agent and its Docker manager read it: with it on, the node does not pull container images from a registry. Load the images of its role yourself with `sudo wfa images --load` from `/witfoo/images/<role>-images.tar` (the archive `wfa images --save` writes on a connected node of the same role); in WFA 2.5.12 the service does not load the archive by itself at start. The Analytics and Console services do not read it, so an appliance in offline mode still makes outbound calls when it has a route, for example the license check, the Intel reference fetch and sync, and the CVE detail lookup. It does not change **Auto-update** or **Metrics export**, which are separate settings. Enable it only for air-gapped or isolated environments, answer `n` to those two questions there, and block the appliance's outbound connections if it must stay off the network. See [What offline mode does not cover](../deployment/air-gap.md#what-offline-mode-does-not-cover).
 - **Metrics export** — Send operational metrics (CPU, disk, memory, container and service health, runtime counters) and status logs to WitFoo's monitoring service. This question has no default: answer `y` or `n`. Choosing No does not affect the appliance's own monitoring.
 - **Auto-update** — Automatically apply software updates and security patches. Disable only if you require manual change control.
 
 ### Console and Data Node Options
 
-A Console node and a Data Node ask only for **offline mode** (`[n]`) and **auto-update** (`[y]`).
+A Console node and a Data Node ask only for **offline mode** (`[n]`) and **auto-update** (`[y]`). Offline mode has the same limits there: it stops image pulls on the node, not the outbound calls of the Console or Analytics services.
 
 !!! note "FIPS Compliance mode"
     WFA 2.5.1 and later do not offer FIPS Compliance mode, and the wizard no longer asks about it.
@@ -262,7 +262,7 @@ You can re-run `sudo wfa configure` (or `sudo wfa fetch`) to change settings.
 - **Other settings that no prompt asks for are not kept.** This includes `trusted_proxies`.
 
 !!! warning "Add `trusted_proxies` again after every re-run"
-    A re-run of `wfa configure` or `wfa fetch` (including `wfa configure --license-file`) writes `node.json` without `trusted_proxies`. Add it again after each re-run, then run `sudo wfa restart`. See [TLS Configuration](../deployment/tls.md).
+    A re-run of `wfa configure` or `wfa fetch` writes `node.json` without `trusted_proxies`. Add it again after each re-run, then run `sudo wfa restart`. See [TLS Configuration](../deployment/tls.md).
 
 The wizard does not set the MCP keys. To turn on MCP, add them to `node.json` by hand and run `sudo wfa restart`. They need WFA 2.5.1 or later. See [MCP Configuration](../ai/mcp/configuration.md).
 

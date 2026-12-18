@@ -123,6 +123,7 @@ lists every pull connector, parser and exporter in this release.
 | Integration | Auth Method | Guide |
 |---|---|---|
 | Tenable | Access Key + Secret Key | [Enable →](tenable.md) |
+| Tenable Cloud Security | Service account secret | [Enable →](tenable-cloud-security.md) |
 | Qualys | Username / Password | [Enable →](qualys.md) |
 
 ## Common Configuration
