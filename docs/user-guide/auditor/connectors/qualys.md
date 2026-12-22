@@ -14,7 +14,7 @@ your enabled compliance frameworks.
 | **Category** | Vulnerability Scanner |
 | **Connector Type** | `qualys` |
 | **Auth Method** | Basic Auth (API user) |
-| **Default Schedule** | `0 */6 * * *` (every 6 hours) |
+| **Audit interval** | Every 6 hours (one interval for all connectors) |
 | **Vendor Docs** | [Qualys API documentation](https://qualysguard.qualys.com/qwebhelp/fo_portal/api_doc/) |
 
 ## Prerequisites
@@ -51,7 +51,8 @@ your enabled compliance frameworks.
     | **Password** | Yes | Qualys API user password |
     | **API URL** | No | Platform API URL, e.g. `https://qualysapi.qualys.com` (region-specific) |
 
-4. Set the **Schedule** (default `0 */6 * * *` — every 6 hours).
+4. Leave the **Schedule** at its default (`0 */6 * * *`). Audits run every 6 hours for all
+   connectors, whatever this field says.
 5. Toggle **Enabled** on and click **Save**.
 
 ## Step 3: Validate

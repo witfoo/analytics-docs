@@ -14,7 +14,7 @@ your enabled compliance frameworks.
 | **Category** | Vulnerability Scanner |
 | **Connector Type** | `carson_saint` |
 | **Auth Method** | REST API token |
-| **Default Schedule** | `0 */6 * * *` (every 6 hours) |
+| **Audit interval** | Every 6 hours (one interval for all connectors) |
 | **Vendor Docs** | [SAINT Security Suite documentation](https://www.carson-saint.com/) |
 
 ## Prerequisites
@@ -44,7 +44,8 @@ your enabled compliance frameworks.
     | **API Token** | Yes | SAINT REST API token |
     | **API URL** | No | SAINT Security Suite API endpoint |
 
-4. Set the **Schedule** (default `0 */6 * * *` — every 6 hours).
+4. Leave the **Schedule** at its default (`0 */6 * * *`). Audits run every 6 hours for all
+   connectors, whatever this field says.
 5. Toggle **Enabled** on and click **Save**.
 
 ## Step 3: Validate

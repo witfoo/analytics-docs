@@ -14,7 +14,7 @@ your enabled compliance frameworks.
 | **Category** | Cloud Platform |
 | **Connector Type** | `microsoft_365` |
 | **Auth Method** | Entra app registration (Graph application permissions) |
-| **Default Schedule** | `0 */6 * * *` (every 6 hours) |
+| **Audit interval** | Every 6 hours (one interval for all connectors) |
 | **Vendor Docs** | [Microsoft Graph permissions](https://learn.microsoft.com/en-us/graph/permissions-reference) |
 
 ## Prerequisites
@@ -46,7 +46,8 @@ your enabled compliance frameworks.
     | **Client ID** | Yes | Application (client) id |
     | **Client Secret** | Yes | Client secret value from step 1 |
 
-4. Set the **Schedule** (default `0 */6 * * *` — every 6 hours).
+4. Leave the **Schedule** at its default (`0 */6 * * *`). Audits run every 6 hours for all
+   connectors, whatever this field says.
 5. Toggle **Enabled** on and click **Save**.
 
 ## Step 3: Validate

@@ -14,7 +14,7 @@ your enabled compliance frameworks.
 | **Category** | Vulnerability Scanner |
 | **Connector Type** | `nessus` |
 | **Auth Method** | API keys (access + secret) |
-| **Default Schedule** | `0 */6 * * *` (every 6 hours) |
+| **Audit interval** | Every 6 hours (one interval for all connectors) |
 | **Vendor Docs** | [Tenable API documentation](https://docs.tenable.com/) |
 
 ## Prerequisites
@@ -51,7 +51,8 @@ your enabled compliance frameworks.
     | **Secret Key** | Yes | Tenable API secret key |
     | **API URL** | No | Override for self-hosted Nessus, e.g. `https://<host>:8834` |
 
-4. Set the **Schedule** (default `0 */6 * * *` — every 6 hours).
+4. Leave the **Schedule** at its default (`0 */6 * * *`). Audits run every 6 hours for all
+   connectors, whatever this field says.
 5. Toggle **Enabled** on and click **Save**.
 
 ## Step 3: Validate

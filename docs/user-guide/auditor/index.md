@@ -12,7 +12,8 @@ severity, evidence, compliance-framework mappings, and structured remediation
 guidance, so you can see where a configuration drifts from best practice and exactly
 how to fix it.
 
-Audits run on a per-connector schedule (default `0 */6 * * *` — every 6 hours).
+Audits run on one interval for every connector: every 6 hours. The schedule field on a
+connector does not change when its audit runs.
 Findings are retained for 90 days and run history for 180 days.
 
 !!! info "License availability"
