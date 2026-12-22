@@ -14,7 +14,7 @@ your enabled compliance frameworks.
 | **Category** | Cloud Platform |
 | **Connector Type** | `oci` |
 | **Auth Method** | API signing key |
-| **Default Schedule** | `0 */6 * * *` (every 6 hours) |
+| **Audit interval** | Every 6 hours (one interval for all connectors) |
 | **Vendor Docs** | [OCI API signing keys](https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm) |
 
 ## Prerequisites
@@ -49,7 +49,8 @@ your enabled compliance frameworks.
     | **Region** | Yes | OCI region, e.g. `us-ashburn-1` |
     | **Compartment OCID** | No | Limit the audit to a compartment |
 
-4. Set the **Schedule** (default `0 */6 * * *` — every 6 hours).
+4. Leave the **Schedule** at its default (`0 */6 * * *`). Audits run every 6 hours for all
+   connectors, whatever this field says.
 5. Toggle **Enabled** on and click **Save**.
 
 ## Step 3: Validate
