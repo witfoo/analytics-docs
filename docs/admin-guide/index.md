@@ -24,6 +24,10 @@ Configure business metrics, compliance frameworks, authentication, notifications
 
 Manage the Conductor signal pipeline for log collection.
 
+## One customer per appliance until release 1.2.4
+
+Until WitFoo Analytics 1.2.4, run each customer on its own appliance: do not serve two customers' organizations from one appliance. Release 1.2.4 lifts this recommendation.
+
 ## Quick Reference
 
 The **Settings** menu is the gear icon in the page header.
